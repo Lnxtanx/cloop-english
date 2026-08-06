@@ -1,0 +1,67 @@
+import React, { useEffect } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Toaster } from "sonner";
+
+import { Index } from "./features/landing/Index";
+import { Signup } from "./features/auth/Signup";
+import { Dashboard } from "./features/dashboard/Dashboard";
+import { FluencyModules } from "./features/modules/FluencyModules";
+import { SubjectChapters } from "./features/chapters/SubjectChapters";
+import { EnglishTutorChat } from "./features/tutor-chat/EnglishTutorChat";
+import { Statistics } from "./features/statistics/Statistics";
+import { VocabularyVault } from "./features/dashboard/VocabularyVault";
+import { Profile } from "./features/profile/Profile";
+import { NotFound } from "./features/common/NotFound";
+import { getCurrentUser } from "./lib/api/auth";
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const user = getCurrentUser();
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+};
+
+const queryClient = new QueryClient();
+
+export const App: React.FC = () => {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Toaster position="top-right" theme="light" richColors />
+      <BrowserRouter>
+        <ScrollToTop />
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Index />} />
+          {/* /login redirects to landing page / where login card lives */}
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/signup" element={<Signup />} />
+
+          {/* Protected Dashboard Routes */}
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/modules" element={<ProtectedRoute><FluencyModules /></ProtectedRoute>} />
+          <Route path="/subjects/:subjectId" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
+          <Route path="/chapters" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
+          <Route path="/tutor-chat" element={<ProtectedRoute><EnglishTutorChat /></ProtectedRoute>} />
+          <Route path="/statistics" element={<ProtectedRoute><Statistics /></ProtectedRoute>} />
+          <Route path="/vocabulary" element={<ProtectedRoute><VocabularyVault /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+          {/* Catch-all 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+};
+
+export default App;
