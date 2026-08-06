@@ -12,6 +12,13 @@ export default defineConfig({
   },
   server: {
     port: 3005,
-    open: true,
+    host: true,
+    allowedHosts: [
+      'english.cloopapp.com',
+      '.cloopapp.com',
+      'localhost',
+      '127.0.0.1'
+    ],
+    open: false,
   },
 })
