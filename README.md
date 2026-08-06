@@ -48,7 +48,7 @@ Create a `.env` file in the root directory:
 VITE_API_BASE_URL=https://api.cloopapp.com
 ```
 
-### 4. Run Development Server
+### 4. Run Development Server (Port 3005)
 ```bash
 npm run dev
 ```
