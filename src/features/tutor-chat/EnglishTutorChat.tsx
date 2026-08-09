@@ -71,6 +71,7 @@ function UserBubble({ msg }: { msg: TopicChatMessage }) {
 function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
   const feedback = msg.feedback;
   const isCorrect = feedback?.is_correct ?? true;
+  const score = feedback?.score_percent;
 
   return (
     <div className="flex justify-end mb-5">
@@ -92,6 +93,14 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
               <span><strong>Feedback:</strong> {feedback.explanation}</span>
             </div>
           )}
+
+          {score !== undefined && score !== null && (
+            <div className={`mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              score >= 80 ? 'bg-green-100 text-green-700' : score >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
+            }`}>
+              Score: {score}%
+            </div>
+          )}
         </div>
 
         {msg.emoji && (
@@ -106,11 +115,9 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
 
 function AIBubble({ 
   msg, 
-  onOption,
   onSpeak 
 }: { 
   msg: TopicChatMessage; 
-  onOption: (val: string) => void;
   onSpeak?: (text: string) => void;
 }) {
   return (
@@ -133,21 +140,6 @@ function AIBubble({
             </button>
           )}
         </div>
-
-        {msg.options && msg.options.length > 0 && (
-          <div className="flex flex-col gap-1.5 pt-1">
-            {msg.options.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onOption(opt.value)}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 transition-all text-left shadow-2xs cursor-pointer"
-              >
-                {opt.text}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -309,7 +301,7 @@ export const EnglishTutorChat: React.FC = () => {
       if (chatData) {
         setMessages(chatData.messages || []);
         setGoals(chatData.goals || []);
-        setIsDone(chatData.topic?.is_completed || false);
+        setIsDone(chatData.topic?.is_completed || chatData.session_ended || false);
       }
       setLoading(false);
     });
@@ -344,7 +336,7 @@ export const EnglishTutorChat: React.FC = () => {
         setGoals(response.goals);
       }
 
-      if (response.all_goals_completed) {
+      if (response.all_goals_completed || response.session_ended) {
         setIsDone(true);
       }
 
@@ -453,7 +445,6 @@ export const EnglishTutorChat: React.FC = () => {
                   <AIBubble 
                     key={msg.id || index} 
                     msg={msg} 
-                    onOption={(val) => handleSend(val)}
                     onSpeak={handleSpeak}
                   />
                 );

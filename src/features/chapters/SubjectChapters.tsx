@@ -20,6 +20,8 @@ interface Scenario {
   keyVocabulary: string[];
   systemPromptGoal?: string;
   goals?: ScenarioGoal[];
+  is_completed?: boolean;
+  completion_percent?: number;
 }
 
 interface Chapter {
@@ -144,13 +146,24 @@ export const SubjectChapters: React.FC = () => {
                       <div
                         key={sc.id}
                         onClick={() => navigate(`/tutor-chat?scenario=${sc.id}`)}
-                        className="p-5 rounded-2xl bg-gray-50/90 border border-gray-200 hover:border-black hover:bg-white transition-all cursor-pointer flex flex-col justify-between group shadow-xs hover:shadow-md"
+                        className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between group shadow-xs hover:shadow-md ${
+                          sc.is_completed 
+                            ? "bg-purple-50/50 border-purple-200 hover:border-purple-400" 
+                            : "bg-gray-50/90 border-gray-200 hover:border-black hover:bg-white"
+                        }`}
                       >
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded border border-purple-200">
-                              {sc.difficulty || "Intermediate"}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded border border-purple-200">
+                                {sc.difficulty || "Intermediate"}
+                              </span>
+                              {sc.is_completed && (
+                                <span className="text-[10px] font-extrabold text-green-700 bg-green-50 px-2 py-0.5 rounded border border-green-200">
+                                  Completed ✓
+                                </span>
+                              )}
+                            </div>
                             <span className="text-[11px] text-gray-400 font-semibold flex items-center gap-1">
                               <Clock className="w-3 h-3" /> {sc.estimatedMinutes || 10} mins
                             </span>
@@ -181,8 +194,12 @@ export const SubjectChapters: React.FC = () => {
 
                         {/* CTA Button */}
                         <div className="pt-4">
-                          <button className="w-full py-2.5 px-4 bg-black hover:bg-zinc-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition group-hover:scale-[1.01]">
-                            <Play className="w-3.5 h-3.5 fill-current" /> Start AI Practice Session
+                          <button className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition group-hover:scale-[1.01] ${
+                            sc.is_completed
+                              ? "bg-purple-700 hover:bg-purple-800 text-white"
+                              : "bg-black hover:bg-zinc-800 text-white"
+                          }`}>
+                            <Play className="w-3.5 h-3.5 fill-current" /> {sc.is_completed ? "Review Completed Session" : "Start AI Practice Session"}
                           </button>
                         </div>
                       </div>

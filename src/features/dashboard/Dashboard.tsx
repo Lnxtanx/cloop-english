@@ -62,20 +62,23 @@ export const Dashboard: React.FC = () => {
                   {/* Concept Mastery Metric */}
                   <div className="space-y-2 pt-2">
                     <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-zinc-400 uppercase tracking-wider text-[10px]">Concept Mastery:</span>
-                      <span className="text-white font-extrabold">Not Started</span>
+                      <span className="text-zinc-400 uppercase tracking-wider text-[10px]">Progress:</span>
+                      <span className="text-white font-extrabold">{mod.progressPercent || 0}%</span>
                     </div>
 
                     {/* Progress Bar */}
                     <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-white to-zinc-400 w-0 transition-all duration-700" />
+                      <div
+                        className="h-full bg-gradient-to-r from-purple-400 to-purple-200 transition-all duration-700"
+                        style={{ width: `${mod.progressPercent || 0}%` }}
+                      />
                     </div>
                   </div>
 
                   {/* Chapters / Scenarios Count */}
                   <div className="flex items-center justify-between text-xs pt-1">
                     <span className="font-bold text-zinc-400 uppercase tracking-tighter text-[11px]">SCENARIOS:</span>
-                    <span className="font-bold text-white">0 / {mod.scenariosCount || mod.scenarios.length}</span>
+                    <span className="font-bold text-white">{mod.completedScenarios || 0} / {mod.scenariosCount || mod.scenarios.length}</span>
                   </div>
                 </div>
 

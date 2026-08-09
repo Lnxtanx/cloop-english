@@ -1,17 +1,99 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface FormattedMessageProps {
   content: string;
 }
 
+// Curated dictionary of B2/C1 advanced & business English words for hover tooltips
+const TOUGH_WORDS: Record<string, string> = {
+  leverage: "verb: Use something to maximum advantage.",
+  concur: "verb: Be of the same opinion; agree.",
+  bottleneck: "noun: A situation that causes a delay in a process.",
+  paradigm: "noun: A typical pattern or model of something.",
+  articulate: "verb/adj: Express an idea fluently and coherently.",
+  ambiguity: "noun: The quality of being open to more than one interpretation.",
+  consolidate: "verb: Combine a number of things into a single more effective whole.",
+  delegate: "verb: Entrust a task or responsibility to another person.",
+  discrepancy: "noun: An illogical or surprising lack of compatibility between two facts.",
+  facilitate: "verb: Make an action or process easy or easier.",
+  implement: "verb: Put a decision, plan, or agreement into effect.",
+  incentive: "noun: A thing that motivates or encourages someone to do something.",
+  mitigate: "verb: Make less severe, serious, or painful.",
+  negotiate: "verb: Obtain or bring about by discussion.",
+  optimize: "verb: Make the best or most effective use of a situation or resource.",
+  prioritize: "verb: Designate or treat something as more important than other things.",
+  proactive: "adj: Creating or controlling a situation rather than just responding to it.",
+  scrutinize: "verb: Examine or inspect closely and thoroughly.",
+  subsequent: "adj: Coming after something in time; following.",
+  synergy: "noun: The interaction of elements that when combined produce a total effect greater than the sum.",
+  tentative: "adj: Not certain or fixed; provisional.",
+  benchmark: "noun: A standard or point of reference against which things may be compared.",
+  contingency: "noun: A future event or circumstance which is possible but cannot be predicted with certainty.",
+  feasibility: "noun: The state or degree of being easily or conveniently done.",
+  imperative: "adj: Of vital importance; crucial.",
+  prevalent: "adj: Widespread in a particular area or at a particular time.",
+  redundant: "adj: Not or no longer needed or useful.",
+  stagnant: "adj: Showing no activity, movement, or development.",
+  subcurrence: "noun: Secondary flow or underlying occurrence.",
+  unanimous: "adj: Fully in agreement.",
+  viability: "noun: Ability to work successfully; sustainability."
+};
+
+function ToughWordTooltip({ word, cleanWord }: { word: string; cleanWord: string }) {
+  const [show, setShow] = useState(false);
+  const definition = TOUGH_WORDS[cleanWord.toLowerCase()];
+
+  if (!definition) return <span>{word}</span>;
+
+  return (
+    <span
+      className="relative inline-block border-b border-dotted border-purple-500 cursor-help text-purple-950 bg-purple-50/60 px-0.5 rounded"
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+    >
+      {word}
+      {show && (
+        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-48 p-2 text-[11px] leading-snug font-normal text-white bg-zinc-900 rounded-lg shadow-lg pointer-events-none transition-opacity duration-150">
+          <strong className="block text-purple-300 font-bold capitalize mb-0.5">{cleanWord}</strong>
+          {definition}
+          <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-zinc-900" />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) => {
   if (!content) return null;
 
-  // Split lines to process headings, lists, dividers, and paragraphs
   const lines = content.split("\n");
 
+  const parseToughWords = (text: string): React.ReactNode[] => {
+    const tokens = text.split(/(\s+)/);
+    return tokens.map((token, i) => {
+      const cleanWord = token.replace(/[^a-zA-Z]/g, "");
+      if (cleanWord && TOUGH_WORDS[cleanWord.toLowerCase()]) {
+        return <ToughWordTooltip key={i} word={token} cleanWord={cleanWord} />;
+      }
+      return token;
+    });
+  };
+
+  const parseInlineText = (str: string): React.ReactNode[] => {
+    const codeParts = str.split(/(`.*?`)/g);
+    return codeParts.map((part, i) => {
+      if (part.startsWith("`") && part.endsWith("`")) {
+        return (
+          <code key={i} className="px-1.5 py-0.5 bg-gray-100 text-purple-700 font-mono text-xs rounded border border-gray-200">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      return parseToughWords(part);
+    });
+  };
+
   const parseInline = (text: string): React.ReactNode[] => {
-    // Regex for bold **text**, italic *text*, code `text`
     const parts: React.ReactNode[] = [];
     let remaining = text;
     let keyIdx = 0;
@@ -24,7 +106,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
         if (before) parts.push(<span key={keyIdx++}>{parseInlineText(before)}</span>);
         parts.push(
           <strong key={keyIdx++} className="font-bold text-gray-900">
-            {boldText}
+            {parseInlineText(boldText)}
           </strong>
         );
         remaining = after;
@@ -38,7 +120,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
         if (before) parts.push(<span key={keyIdx++}>{parseInlineText(before)}</span>);
         parts.push(
           <em key={keyIdx++} className="italic text-gray-800">
-            {italicText}
+            {parseInlineText(italicText)}
           </em>
         );
         remaining = after;
@@ -52,21 +134,6 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
     return parts;
   };
 
-  const parseInlineText = (str: string) => {
-    // Simple inline code backticks `code`
-    const codeParts = str.split(/(`.*?`)/g);
-    return codeParts.map((part, i) => {
-      if (part.startsWith("`") && part.endsWith("`")) {
-        return (
-          <code key={i} className="px-1.5 py-0.5 bg-gray-100 text-purple-700 font-mono text-xs rounded border border-gray-200">
-            {part.slice(1, -1)}
-          </code>
-        );
-      }
-      return part;
-    });
-  };
-
   return (
     <div className="space-y-2 text-sm leading-relaxed text-gray-900">
       {lines.map((line, lineIdx) => {
@@ -76,12 +143,10 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           return <div key={lineIdx} className="h-1.5" />;
         }
 
-        // Horizontal divider ---
         if (trimmed === "---" || trimmed === "***") {
           return <hr key={lineIdx} className="my-3 border-gray-200" />;
         }
 
-        // Headings ###
         if (trimmed.startsWith("### ")) {
           return (
             <h4 key={lineIdx} className="font-bold text-base text-gray-900 mt-3 mb-1">
@@ -104,7 +169,6 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           );
         }
 
-        // Bullet points - or *
         if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
           const bulletContent = trimmed.replace(/^[-*]\s+/, "");
           return (
@@ -115,7 +179,6 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           );
         }
 
-        // Numbered list 1. 2.
         const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
         if (numMatch) {
           const [, num, numContent] = numMatch;
@@ -127,7 +190,6 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           );
         }
 
-        // Regular paragraph
         return <p key={lineIdx}>{parseInline(line)}</p>;
       })}
     </div>

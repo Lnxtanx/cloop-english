@@ -41,6 +41,9 @@ export interface TopicChatResponse {
   goals: TopicGoal[];
   messages: TopicChatMessage[];
   aiMessages?: TopicChatMessage[];
+  turnNumber?: number;
+  totalTurns?: number;
+  session_ended?: boolean;
 }
 
 export interface SendMessageResponse {
@@ -58,6 +61,9 @@ export interface SendMessageResponse {
   };
   goals?: TopicGoal[];
   all_goals_completed?: boolean;
+  session_ended?: boolean;
+  turnNumber?: number;
+  totalTurns?: number;
   messages?: TopicChatMessage[];
   aiMessages?: TopicChatMessage[];
 }

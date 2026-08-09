@@ -17,6 +17,8 @@ export interface Scenario {
   systemPromptGoal?: string;
   goals?: ScenarioGoal[];
   icon?: string;
+  is_completed?: boolean;
+  completion_percent?: number;
 }
 
 export interface FluencyModule {
@@ -26,6 +28,8 @@ export interface FluencyModule {
   description: string;
   category: string;
   scenariosCount: number;
+  completedScenarios?: number;
+  progressPercent?: number;
   badgeLevel: string;
   scenarios: Scenario[];
 }
@@ -160,6 +164,8 @@ export async function fetchFluencyModules(): Promise<FluencyModule[]> {
         description: s.description || "",
         category: s.category || "ACADEMIC",
         scenariosCount: s.totalScenarios || s.scenarios?.length || 4,
+        completedScenarios: s.completedScenarios || 0,
+        progressPercent: s.progressPercent || 0,
         badgeLevel: "Intermediate",
         scenarios: (s.scenarios || []).map((sc: any) => ({
           id: String(sc.id),
@@ -169,7 +175,8 @@ export async function fetchFluencyModules(): Promise<FluencyModule[]> {
           difficulty: sc.difficulty || "Intermediate",
           estimatedMinutes: sc.estimatedMinutes || 10,
           keyVocabulary: sc.keyVocabulary || [],
-          systemPromptGoal: sc.systemPromptGoal || ""
+          systemPromptGoal: sc.systemPromptGoal || "",
+          is_completed: sc.is_completed || false
         }))
       }));
     }
