@@ -14,6 +14,10 @@ import {
   WifiOff,
   ChevronRight,
   Trophy,
+  Sparkles,
+  Volume2,
+  Radio,
+  History
 } from "lucide-react";
 import {
   createAssessmentSession,
@@ -25,9 +29,6 @@ import {
 import { useGeminiLiveSession } from "./hooks/useGeminiLiveSession";
 import { formatTime } from "@/lib/utils";
 
-// ============================================================
-// Page States
-// ============================================================
 type PageState = "pre-session" | "active" | "processing" | "error";
 
 export const SpeakingAssessment: React.FC = () => {
@@ -42,7 +43,7 @@ export const SpeakingAssessment: React.FC = () => {
 
   const gemini = useGeminiLiveSession(session?.id ?? null);
 
-  // Load past sessions on mount
+  // Load past sessions
   useEffect(() => {
     getAssessmentSessions(10).then(setPastSessions).catch(() => {});
   }, []);
@@ -65,8 +66,6 @@ export const SpeakingAssessment: React.FC = () => {
       const newSession = await createAssessmentSession();
       setSession(newSession);
       setPageState("active");
-
-      // Small delay to let state update, then connect
       await new Promise<void>((r) => setTimeout(r, 300));
     } catch (err: any) {
       console.error("Failed to start:", err);
@@ -112,7 +111,6 @@ export const SpeakingAssessment: React.FC = () => {
         } catch {
           // continue polling
         }
-        // Stop after 2 minutes
         if (polls > 40) {
           clearInterval(pollRef.current!);
           pollRef.current = null;
@@ -125,7 +123,6 @@ export const SpeakingAssessment: React.FC = () => {
     }
   }, [session, gemini, navigate]);
 
-  // Cleanup poll on unmount
   useEffect(() => {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
@@ -133,305 +130,315 @@ export const SpeakingAssessment: React.FC = () => {
   }, []);
 
   // ============================================================
-  // PRE-SESSION STATE
+  // 1. PRE-SESSION STATE (Solid Orange with Dot Grid Pattern)
   // ============================================================
   if (pageState === "pre-session") {
     return (
-      <DashboardLayout title="English Speaking Assessment">
-        <div className="max-w-3xl mx-auto space-y-8 pb-12">
-          {/* Hero */}
-          <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-black text-white rounded-3xl p-8 border border-zinc-800 shadow-xl">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center">
-                <Mic className="w-5 h-5 text-white" />
+      <DashboardLayout title="English Speaking Assessment" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col justify-between p-6 sm:p-10 text-white font-['Inter',sans-serif]">
+          
+          {/* Top Section / Header Pill */}
+          <div className="max-w-4xl mx-auto w-full space-y-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/25 backdrop-blur-md border border-white/20 text-xs font-bold tracking-wide">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>AI Live Speaking Assessor</span>
+                <span className="text-white/60">|</span>
+                <span className="text-orange-200">Powered by Gemini Flash Live</span>
               </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 bg-white/10 px-3 py-1 rounded-full">
-                AI Assessment
-              </span>
-            </div>
 
-            <h2 className="text-3xl font-black mb-3">English Speaking Assessment</h2>
-            <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-              Have a natural conversation with our AI interviewer, Eva. She'll ask you questions to evaluate
-              your English speaking skills across pronunciation, fluency, grammar, vocabulary, and more.
-            </p>
-
-            <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="bg-white/5 rounded-2xl p-4 text-center">
-                <Clock className="w-5 h-5 mx-auto mb-2 text-purple-400" />
-                <span className="text-xs text-zinc-400">Duration</span>
-                <p className="text-sm font-bold text-white">5–7 min</p>
-              </div>
-              <div className="bg-white/5 rounded-2xl p-4 text-center">
-                <Mic className="w-5 h-5 mx-auto mb-2 text-purple-400" />
-                <span className="text-xs text-zinc-400">Format</span>
-                <p className="text-sm font-bold text-white">Voice Only</p>
-              </div>
-              <div className="bg-white/5 rounded-2xl p-4 text-center">
-                <Trophy className="w-5 h-5 mx-auto mb-2 text-purple-400" />
-                <span className="text-xs text-zinc-400">Dimensions</span>
-                <p className="text-sm font-bold text-white">8 Skills</p>
-              </div>
-            </div>
-
-            {/* Mic Status */}
-            <div className="flex items-center gap-3 mb-6">
               {micPermission === "granted" ? (
-                <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold bg-emerald-500/10 px-3 py-2 rounded-full border border-emerald-500/20">
-                  <CheckCircle2 className="w-4 h-4" />
-                  Microphone ready
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/40 text-emerald-300 text-xs font-semibold backdrop-blur-md">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Mic Ready</span>
                 </div>
               ) : micPermission === "denied" ? (
-                <div className="flex items-center gap-2 text-red-400 text-xs font-semibold bg-red-500/10 px-3 py-2 rounded-full border border-red-500/20">
-                  <MicOff className="w-4 h-4" />
-                  Microphone blocked — please allow access
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/50 border border-red-400/40 text-red-200 text-xs font-semibold backdrop-blur-md">
+                  <MicOff className="w-3.5 h-3.5 text-red-400" />
+                  <span>Mic Blocked</span>
                 </div>
-              ) : (
-                <div className="flex items-center gap-2 text-zinc-400 text-xs font-semibold bg-white/5 px-3 py-2 rounded-full">
-                  <Mic className="w-4 h-4" />
-                  Checking microphone...
+              ) : null}
+            </div>
+
+            {/* Main Hero Typography */}
+            <div className="space-y-4 pt-2">
+              <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight drop-shadow-sm">
+                Realtime English <br className="hidden sm:inline" />Speaking Assessment
+              </h1>
+              <p className="text-base sm:text-lg font-medium text-white/90 max-w-2xl leading-relaxed">
+                Have a fluent, natural voice interview with our AI examiner, Eva. Speak naturally into your microphone to measure your pronunciation, grammar, fluency, and vocabulary.
+              </p>
+            </div>
+
+            {/* Quick Feature Metric Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl p-5 border border-white/15 flex items-center gap-4 hover:bg-black/40 transition">
+                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                  <Clock className="w-6 h-6 text-white" />
                 </div>
+                <div>
+                  <div className="text-xs text-white/70 font-semibold uppercase tracking-wider">Session Time</div>
+                  <div className="text-xl font-extrabold text-white">5 – 7 Mins</div>
+                </div>
+              </div>
+
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl p-5 border border-white/15 flex items-center gap-4 hover:bg-black/40 transition">
+                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                  <Radio className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <div className="text-xs text-white/70 font-semibold uppercase tracking-wider">Format</div>
+                  <div className="text-xl font-extrabold text-white">Realtime Audio</div>
+                </div>
+              </div>
+
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl p-5 border border-white/15 flex items-center gap-4 hover:bg-black/40 transition">
+                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                  <Trophy className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <div className="text-xs text-white/70 font-semibold uppercase tracking-wider">Analytics</div>
+                  <div className="text-xl font-extrabold text-white">8 Core Skills</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Start Assessment CTA */}
+            <div className="pt-4 space-y-3">
+              <button
+                onClick={handleStart}
+                disabled={isStarting || micPermission === "denied"}
+                className="w-full sm:w-auto px-8 h-14 bg-black text-white hover:bg-zinc-900 font-extrabold text-base rounded-2xl flex items-center justify-center gap-3 shadow-2xl transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+              >
+                {isStarting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Connecting to Eva...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="w-5 h-5 text-orange-400" />
+                    <span>Start Speaking Assessment</span>
+                  </>
+                )}
+              </button>
+
+              {micPermission === "denied" && (
+                <p className="text-xs text-red-100 font-semibold">
+                  ⚠️ Please enable microphone permissions in your browser to start the conversation.
+                </p>
               )}
             </div>
 
-            {/* Start Button */}
-            <button
-              onClick={handleStart}
-              disabled={isStarting || micPermission === "denied"}
-              className="w-full bg-white hover:bg-zinc-200 text-black font-extrabold text-sm h-14 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-black/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {isStarting ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Starting...
-                </>
-              ) : (
-                <>
-                  <Phone className="w-5 h-5" />
-                  Start Assessment
-                </>
-              )}
-            </button>
+            {/* Past Assessment History */}
+            {pastSessions.length > 0 && (
+              <div className="pt-8 space-y-4">
+                <div className="flex items-center gap-2 text-white/90 font-bold text-base">
+                  <History className="w-4 h-4" />
+                  <span>Previous Assessments</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {pastSessions.map((s) => (
+                    <div
+                      key={s.id}
+                      onClick={() => {
+                        if (s.assessment_status === "READY") {
+                          navigate(`/assessment/${s.id}/result`);
+                        }
+                      }}
+                      className={`p-4 rounded-2xl bg-black/25 backdrop-blur-md border border-white/15 flex items-center justify-between transition ${
+                        s.assessment_status === "READY"
+                          ? "hover:bg-black/40 cursor-pointer"
+                          : "opacity-80"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white font-black text-sm">
+                          {s.overall_score ? Math.round(s.overall_score) : "—"}
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-white">Session #{s.id}</div>
+                          <div className="text-xs text-white/70">
+                            {s.created_at
+                              ? new Date(s.created_at).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                })
+                              : "—"}{" "}
+                            · {formatTime(s.duration_seconds || 0)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-white/15 text-white">
+                          {s.assessment_status}
+                        </span>
+                        {s.assessment_status === "READY" && (
+                          <ChevronRight className="w-4 h-4 text-white/70" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Past Assessments */}
-          {pastSessions.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-bold text-[#1a0a3c]">Previous Assessments</h3>
-              {pastSessions.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => {
-                    if (s.assessment_status === "READY") {
-                      navigate(`/assessment/${s.id}/result`);
-                    }
-                  }}
-                  className="w-full bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between hover:border-gray-300 transition cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold ${
-                        s.assessment_status === "READY"
-                          ? "bg-emerald-500"
-                          : s.assessment_status === "PROCESSING"
-                          ? "bg-amber-500"
-                          : s.assessment_status === "FAILED"
-                          ? "bg-red-500"
-                          : "bg-zinc-400"
-                      }`}
-                    >
-                      {s.overall_score ? Math.round(s.overall_score) : "—"}
-                    </div>
-                    <div className="text-left">
-                      <p className="text-sm font-bold text-gray-800">
-                        Session #{s.id}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {s.created_at
-                          ? new Date(s.created_at).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
-                          : "—"}{" "}
-                        · {s.question_count || 0} questions · {formatTime(s.duration_seconds || 0)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full ${
-                        s.assessment_status === "READY"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : s.assessment_status === "PROCESSING"
-                          ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : s.assessment_status === "FAILED"
-                          ? "bg-red-50 text-red-700 border border-red-200"
-                          : "bg-gray-50 text-gray-600 border border-gray-200"
-                      }`}
-                    >
-                      {s.assessment_status}
-                    </span>
-                    {s.assessment_status === "READY" && (
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    )}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="pt-8 text-center text-xs text-white/60 font-medium">
+            Cloop English AI Speaking Assessment · Low Latency Voice Streaming
+          </div>
         </div>
       </DashboardLayout>
     );
   }
 
   // ============================================================
-  // ACTIVE SESSION STATE — Immersive voice interface with wave
+  // 2. ACTIVE SESSION STATE (App-like live voice call interface)
   // ============================================================
   if (pageState === "active") {
     return (
-      <div className="fixed inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900 to-black flex flex-col items-center justify-center z-50">
-        {/* Top Bar */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
+      <div className="fixed inset-0 bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col justify-between p-6 sm:p-10 z-50 text-white font-['Inter',sans-serif]">
+        
+        {/* Top Status Bar */}
+        <div className="flex items-center justify-between max-w-5xl mx-auto w-full">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-xs font-bold">
             {gemini.connectionStatus === "connected" ? (
-              <Wifi className="w-4 h-4 text-emerald-400" />
-            ) : gemini.connectionStatus === "connecting" ? (
-              <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
             ) : (
-              <WifiOff className="w-4 h-4 text-red-400" />
+              <Loader2 className="w-3.5 h-3.5 text-amber-300 animate-spin" />
             )}
-            <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            <span>
               {gemini.connectionStatus === "connected"
-                ? "Connected"
-                : gemini.connectionStatus === "connecting"
-                ? "Connecting..."
-                : "Disconnected"}
+                ? "Live Voice Session Active"
+                : "Establishing Connection..."}
             </span>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-bold text-zinc-400 tabular-nums">
-              {formatTime(gemini.sessionTime)}
-            </span>
-            <span className="text-[10px] font-bold text-zinc-500 bg-white/5 px-2 py-1 rounded-full">
-              Q{gemini.questionCount}
-            </span>
+
+          <div className="flex items-center gap-3">
+            <div className="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-xs font-extrabold tracking-wider tabular-nums">
+              ⏱ {formatTime(gemini.sessionTime)}
+            </div>
+            <div className="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-xs font-extrabold">
+              Question {gemini.questionCount}
+            </div>
           </div>
         </div>
 
-        {/* Center — Avatar + Wave */}
-        <div className="flex flex-col items-center gap-8">
-          {/* AI Avatar with pulse ring */}
+        {/* Center Dynamic Orb / Wave */}
+        <div className="flex flex-col items-center justify-center gap-8 my-auto">
+          {/* AI Avatar Orb */}
           <div className="relative">
-            {/* Outer pulse rings when AI is speaking */}
             {gemini.isAiSpeaking && (
               <>
-                <div className="absolute inset-[-20px] rounded-full border-2 border-purple-500/30 animate-ping" style={{ animationDuration: "1.5s" }} />
-                <div className="absolute inset-[-12px] rounded-full border-2 border-purple-500/20 animate-ping" style={{ animationDuration: "2s" }} />
+                <div className="absolute inset-[-24px] rounded-full border-2 border-white/40 animate-ping" style={{ animationDuration: "1.8s" }} />
+                <div className="absolute inset-[-12px] rounded-full border border-white/60 animate-ping" style={{ animationDuration: "2.4s" }} />
               </>
             )}
+
             <div
-              className={`w-28 h-28 rounded-full flex items-center justify-center transition-all duration-300 ${
+              className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all duration-300 ${
                 gemini.isAiSpeaking
-                  ? "bg-gradient-to-br from-purple-600 to-purple-800 shadow-lg shadow-purple-500/30"
-                  : "bg-gradient-to-br from-zinc-700 to-zinc-800"
+                  ? "bg-black text-white scale-105 border-4 border-white"
+                  : "bg-black/70 backdrop-blur-md text-white border-2 border-white/30"
               }`}
             >
-              <span className="text-3xl font-black text-white">E</span>
+              <span className="text-4xl font-black">Eva</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-orange-400 mt-1">Examiner</span>
             </div>
           </div>
 
-          {/* Status Text */}
-          <div className="text-center">
-            <p className="text-sm font-bold text-white mb-1">
+          {/* Status feedback */}
+          <div className="text-center space-y-2 max-w-md">
+            <h2 className="text-xl sm:text-2xl font-black text-white">
               {gemini.isAiSpeaking
                 ? "Eva is speaking..."
-                : gemini.isConnected
-                ? "Listening..."
-                : "Connecting to Eva..."}
-            </p>
-            <p className="text-xs text-zinc-500">
+                : gemini.isUserSpeaking
+                ? "Listening to you..."
+                : "Your turn to speak"}
+            </h2>
+            <p className="text-xs sm:text-sm text-white/80 font-medium">
               {gemini.isAiSpeaking
-                ? "Wait for Eva to finish or start speaking to interrupt"
-                : gemini.isConnected
-                ? "Speak naturally — Eva is listening"
-                : "Setting up your assessment session"}
+                ? "Feel free to speak whenever you want to reply or interrupt."
+                : "Answer clearly and naturally. Eva is evaluating in real time."}
             </p>
           </div>
 
-          {/* Audio Wave Visualization */}
+          {/* Realtime Wave Visualizer */}
           <AudioWaveVisualizer
             isActive={gemini.isUserSpeaking}
             isAiSpeaking={gemini.isAiSpeaking}
           />
         </div>
 
-        {/* Bottom Controls */}
-        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-6 pb-10">
-          {/* Microphone Indicator */}
-          <div
-            className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${
-              gemini.isUserSpeaking
-                ? "bg-emerald-500 shadow-lg shadow-emerald-500/30 scale-110"
-                : "bg-zinc-800 border border-zinc-700"
-            }`}
-          >
-            <Mic className={`w-6 h-6 ${gemini.isUserSpeaking ? "text-white" : "text-zinc-400"}`} />
+        {/* Bottom Control Actions */}
+        <div className="flex flex-col items-center justify-center gap-4 max-w-md mx-auto w-full pb-2">
+          <div className="flex items-center gap-6">
+            {/* User Microphone Status Bubble */}
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all ${
+                gemini.isUserSpeaking
+                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-900/50 scale-110"
+                  : "bg-black/40 border border-white/20 text-white/70"
+              }`}
+              title={gemini.isUserSpeaking ? "You are speaking" : "Microphone active"}
+            >
+              <Mic className="w-6 h-6" />
+            </div>
+
+            {/* End Assessment Action Button */}
+            <button
+              onClick={handleEnd}
+              className="h-14 px-8 rounded-2xl bg-black hover:bg-zinc-900 text-white font-extrabold text-sm flex items-center gap-3 shadow-2xl transition hover:scale-105 active:scale-95 cursor-pointer border border-white/20"
+            >
+              <PhoneOff className="w-5 h-5 text-red-400" />
+              <span>Complete Assessment</span>
+            </button>
           </div>
 
-          {/* End Call Button */}
-          <button
-            onClick={handleEnd}
-            className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg shadow-red-500/30 transition-all hover:scale-105 cursor-pointer"
-          >
-            <PhoneOff className="w-7 h-7 text-white" />
-          </button>
+          {gemini.error && (
+            <div className="bg-red-950/70 border border-red-400/40 text-red-200 text-xs px-4 py-1.5 rounded-full backdrop-blur-md">
+              {gemini.error}
+            </div>
+          )}
         </div>
-
-        {/* Error Toast */}
-        {gemini.error && (
-          <div className="absolute bottom-28 left-1/2 -translate-x-1/2 bg-red-500/10 text-red-400 text-xs font-semibold px-4 py-2 rounded-full border border-red-500/20 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            {gemini.error}
-          </div>
-        )}
       </div>
     );
   }
 
   // ============================================================
-  // PROCESSING STATE
+  // 3. PROCESSING STATE
   // ============================================================
   if (pageState === "processing") {
     return (
-      <DashboardLayout title="English Speaking Assessment">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-600 to-purple-800 flex items-center justify-center shadow-lg shadow-purple-500/20 animate-pulse">
-            <CheckCircle2 className="w-10 h-10 text-white" />
+      <DashboardLayout title="English Speaking Assessment" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white font-['Inter',sans-serif] space-y-6">
+          <div className="w-20 h-20 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-2xl animate-bounce">
+            <Loader2 className="w-10 h-10 text-white animate-spin" />
           </div>
 
-          <div className="text-center space-y-2">
-            <h2 className="text-2xl font-extrabold text-[#1a0a3c]">Assessment Complete!</h2>
-            <p className="text-sm text-gray-500 max-w-md">
-              Your conversation is being analyzed across 8 dimensions.
-              This typically takes 15–30 seconds.
+          <div className="text-center space-y-2 max-w-lg">
+            <h2 className="text-3xl font-black text-white">Generating Your Score Report</h2>
+            <p className="text-sm font-medium text-white/80">
+              Eva is analyzing your pronunciation, fluency, grammar, vocabulary, and sentence construction.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-purple-600">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm font-bold">Analyzing your responses{".".repeat((pollCount % 3) + 1)}</span>
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-xs font-bold">
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Analyzing response metrics{".".repeat((pollCount % 3) + 1)}</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl w-full pt-4">
             {["Pronunciation", "Fluency", "Grammar", "Vocabulary", "Construction", "Comprehension", "Coherence", "Conversation"].map(
               (dim, i) => (
                 <div
                   key={dim}
-                  className={`text-[10px] font-bold uppercase px-3 py-1.5 rounded-full text-center transition-all duration-500 ${
+                  className={`text-xs font-extrabold uppercase px-3.5 py-2 rounded-xl text-center backdrop-blur-md transition-all ${
                     pollCount > i
-                      ? "bg-purple-100 text-purple-700 border border-purple-200"
-                      : "bg-gray-100 text-gray-400 border border-gray-200"
+                      ? "bg-black/60 text-white border border-white/30"
+                      : "bg-black/20 text-white/50 border border-white/10"
                   }`}
                 >
                   {dim}
@@ -445,18 +452,18 @@ export const SpeakingAssessment: React.FC = () => {
   }
 
   // ============================================================
-  // ERROR STATE
+  // 4. ERROR STATE
   // ============================================================
   return (
-    <DashboardLayout title="English Speaking Assessment">
-      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
-        <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-          <AlertCircle className="w-8 h-8 text-red-600" />
+    <DashboardLayout title="English Speaking Assessment" mainClassName="flex-1 p-0 overflow-y-auto">
+      <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white font-['Inter',sans-serif] space-y-6">
+        <div className="w-16 h-16 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center">
+          <AlertCircle className="w-8 h-8 text-red-400" />
         </div>
         <div className="text-center space-y-2">
-          <h2 className="text-xl font-bold text-gray-900">Something went wrong</h2>
-          <p className="text-sm text-gray-500 max-w-sm">
-            There was an issue with your assessment session. Please try again.
+          <h2 className="text-2xl font-black text-white">Session Interrupted</h2>
+          <p className="text-sm text-white/80 max-w-sm">
+            We encountered an issue during your assessment session. You can restart anytime.
           </p>
         </div>
         <button
@@ -464,7 +471,7 @@ export const SpeakingAssessment: React.FC = () => {
             setPageState("pre-session");
             setSession(null);
           }}
-          className="bg-black text-white font-bold text-sm px-6 py-3 rounded-xl hover:bg-zinc-800 transition cursor-pointer"
+          className="bg-black text-white font-bold text-sm px-8 py-3.5 rounded-2xl hover:bg-zinc-900 transition shadow-2xl cursor-pointer"
         >
           Try Again
         </button>
@@ -474,20 +481,20 @@ export const SpeakingAssessment: React.FC = () => {
 };
 
 // ============================================================
-// Audio Wave Visualizer Component
+// Realtime Audio Wave Visualizer
 // ============================================================
 const AudioWaveVisualizer: React.FC<{ isActive: boolean; isAiSpeaking: boolean }> = ({
   isActive,
   isAiSpeaking,
 }) => {
-  const bars = 32;
+  const bars = 28;
 
   return (
-    <div className="flex items-center justify-center gap-[3px] h-16 w-64">
+    <div className="flex items-center justify-center gap-1.5 h-16 w-72 px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/15">
       {Array.from({ length: bars }).map((_, i) => {
         const isCenter = Math.abs(i - bars / 2) < bars / 4;
-        const maxHeight = isCenter ? 56 : 24;
-        const baseHeight = 4;
+        const maxHeight = isCenter ? 48 : 22;
+        const baseHeight = 6;
         const animating = isActive || isAiSpeaking;
 
         return (
@@ -495,16 +502,16 @@ const AudioWaveVisualizer: React.FC<{ isActive: boolean; isAiSpeaking: boolean }
             key={i}
             className={`rounded-full transition-all ${
               isActive
-                ? "bg-emerald-400"
+                ? "bg-emerald-300 shadow-sm shadow-emerald-400"
                 : isAiSpeaking
-                ? "bg-purple-400"
-                : "bg-zinc-700"
+                ? "bg-white shadow-sm shadow-white"
+                : "bg-white/30"
             }`}
             style={{
-              width: 3,
+              width: 4,
               height: animating ? undefined : baseHeight,
               animation: animating
-                ? `waveBar ${0.3 + Math.random() * 0.5}s ease-in-out infinite alternate`
+                ? `waveBar ${0.25 + Math.random() * 0.45}s ease-in-out infinite alternate`
                 : "none",
               minHeight: baseHeight,
               maxHeight: animating ? maxHeight : baseHeight,
@@ -515,8 +522,8 @@ const AudioWaveVisualizer: React.FC<{ isActive: boolean; isAiSpeaking: boolean }
 
       <style>{`
         @keyframes waveBar {
-          0% { height: 4px; }
-          100% { height: var(--max-h, 40px); }
+          0% { height: 6px; }
+          100% { height: var(--max-h, 44px); }
         }
       `}</style>
     </div>

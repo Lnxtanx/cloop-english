@@ -12,6 +12,10 @@ import {
   ArrowLeft,
   Mic,
   AlertCircle,
+  Clock,
+  Sparkles,
+  CheckCircle2,
+  HelpCircle
 } from "lucide-react";
 import {
   getAssessmentResult,
@@ -23,39 +27,25 @@ import { formatTime } from "@/lib/utils";
 // ============================================================
 // Dimension display config
 // ============================================================
-const DIMENSION_CONFIG: Record<string, { label: string; color: string; bgColor: string; borderColor: string }> = {
-  pronunciation: { label: "Pronunciation", color: "text-violet-700", bgColor: "bg-violet-50", borderColor: "border-violet-200" },
-  fluency: { label: "Fluency", color: "text-blue-700", bgColor: "bg-blue-50", borderColor: "border-blue-200" },
-  grammar: { label: "Grammar", color: "text-emerald-700", bgColor: "bg-emerald-50", borderColor: "border-emerald-200" },
-  vocabulary: { label: "Vocabulary", color: "text-amber-700", bgColor: "bg-amber-50", borderColor: "border-amber-200" },
-  sentence_construction: { label: "Sentence Construction", color: "text-rose-700", bgColor: "bg-rose-50", borderColor: "border-rose-200" },
-  comprehension: { label: "Comprehension", color: "text-cyan-700", bgColor: "bg-cyan-50", borderColor: "border-cyan-200" },
-  coherence: { label: "Coherence", color: "text-indigo-700", bgColor: "bg-indigo-50", borderColor: "border-indigo-200" },
-  conversational: { label: "Conversational", color: "text-pink-700", bgColor: "bg-pink-50", borderColor: "border-pink-200" },
+const DIMENSION_CONFIG: Record<string, { label: string; badge: string }> = {
+  pronunciation: { label: "Pronunciation", badge: "Phonetics & Stress" },
+  fluency: { label: "Fluency", badge: "Pace & Pauses" },
+  grammar: { label: "Grammar", badge: "Syntax & Accuracy" },
+  vocabulary: { label: "Vocabulary", badge: "Lexical Breadth" },
+  sentence_construction: { label: "Sentence Construction", badge: "Structure & Clauses" },
+  comprehension: { label: "Comprehension", badge: "Question Relevance" },
+  coherence: { label: "Coherence", badge: "Logical Flow" },
+  conversational: { label: "Conversational", badge: "Turn Taking" },
 };
-
-function getScoreColor(score: number | null): string {
-  if (!score) return "text-gray-400";
-  if (score >= 80) return "text-emerald-600";
-  if (score >= 60) return "text-amber-600";
-  return "text-red-600";
-}
-
-function getScoreBarColor(score: number | null): string {
-  if (!score) return "bg-gray-200";
-  if (score >= 80) return "bg-emerald-500";
-  if (score >= 60) return "bg-amber-500";
-  return "bg-red-500";
-}
 
 function getScoreLabel(score: number | null): string {
   if (!score) return "N/A";
-  if (score >= 90) return "Excellent";
-  if (score >= 80) return "Very Good";
-  if (score >= 70) return "Good";
-  if (score >= 60) return "Satisfactory";
-  if (score >= 50) return "Needs Work";
-  return "Requires Improvement";
+  if (score >= 90) return "Mastery Level";
+  if (score >= 80) return "Proficient Speaker";
+  if (score >= 70) return "Good Communicator";
+  if (score >= 60) return "Intermediate";
+  if (score >= 50) return "Developing";
+  return "Needs Improvement";
 }
 
 export const AssessmentResult: React.FC = () => {
@@ -65,7 +55,6 @@ export const AssessmentResult: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedDim, setExpandedDim] = useState<string | null>(null);
-  const [pollCount, setPollCount] = useState(0);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -82,16 +71,13 @@ export const AssessmentResult: React.FC = () => {
         setData(result);
         setLoading(false);
 
-        // If still processing, keep polling
         if (result.session.assessment_status === "PROCESSING") {
-          setPollCount((c) => c + 1);
           if (!pollInterval) {
             pollInterval = setInterval(async () => {
               try {
                 const updated = await getAssessmentResult(sid);
                 if (!isMounted) return;
                 setData(updated);
-                setPollCount((c) => c + 1);
                 if (updated.session.assessment_status !== "PROCESSING") {
                   if (pollInterval) clearInterval(pollInterval);
                 }
@@ -119,10 +105,10 @@ export const AssessmentResult: React.FC = () => {
   // Loading
   if (loading) {
     return (
-      <DashboardLayout title="Assessment Result">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-gray-400">
-          <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
-          <p className="text-xs font-semibold">Loading assessment...</p>
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white">
+          <Loader2 className="w-8 h-8 animate-spin text-white mb-3" />
+          <p className="text-sm font-extrabold tracking-wide">Loading your score report...</p>
         </div>
       </DashboardLayout>
     );
@@ -131,11 +117,14 @@ export const AssessmentResult: React.FC = () => {
   // Error
   if (error || !data) {
     return (
-      <DashboardLayout title="Assessment Result">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <AlertCircle className="w-10 h-10 text-red-400" />
-          <p className="text-sm font-bold text-gray-700">{error || "Result not found"}</p>
-          <button onClick={() => navigate("/assessment")} className="text-sm font-bold text-purple-600 hover:underline cursor-pointer">
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
+          <AlertCircle className="w-12 h-12 text-black" />
+          <p className="text-lg font-black">{error || "Result not found"}</p>
+          <button
+            onClick={() => navigate("/assessment")}
+            className="px-6 py-3 bg-black text-white font-extrabold text-sm rounded-2xl shadow-xl hover:bg-zinc-900 cursor-pointer"
+          >
             ← Back to Assessment
           </button>
         </div>
@@ -143,18 +132,16 @@ export const AssessmentResult: React.FC = () => {
     );
   }
 
-  // Still processing
+  // Processing
   if (data.session.assessment_status === "PROCESSING") {
     return (
-      <DashboardLayout title="Assessment Result">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-600 to-purple-800 flex items-center justify-center shadow-lg animate-pulse">
-            <Loader2 className="w-10 h-10 text-white animate-spin" />
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
+          <div className="w-16 h-16 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center shadow-2xl animate-spin">
+            <Loader2 className="w-8 h-8 text-white" />
           </div>
-          <div className="text-center space-y-2">
-            <h2 className="text-xl font-bold text-gray-900">Analyzing your assessment...</h2>
-            <p className="text-sm text-gray-500">This typically takes 15–30 seconds</p>
-          </div>
+          <h2 className="text-2xl font-black">Analyzing your speaking metrics...</h2>
+          <p className="text-sm text-white/80 font-medium">This usually completes within 15–30 seconds</p>
         </div>
       </DashboardLayout>
     );
@@ -163,18 +150,18 @@ export const AssessmentResult: React.FC = () => {
   // Failed
   if (data.session.assessment_status === "FAILED") {
     return (
-      <DashboardLayout title="Assessment Result">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <AlertCircle className="w-12 h-12 text-red-400" />
-          <h2 className="text-xl font-bold text-gray-900">Assessment Failed</h2>
-          <p className="text-sm text-gray-500 max-w-sm text-center">
-            We couldn't process your assessment. This may be due to insufficient conversation data.
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
+        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
+          <AlertCircle className="w-12 h-12 text-black" />
+          <h2 className="text-2xl font-black">Assessment Failed</h2>
+          <p className="text-sm text-white/80 max-w-sm text-center">
+            We couldn't process this session due to limited recorded audio data.
           </p>
           <button
             onClick={() => navigate("/assessment")}
-            className="bg-black text-white font-bold text-sm px-6 py-3 rounded-xl hover:bg-zinc-800 transition cursor-pointer"
+            className="px-6 py-3 bg-black text-white font-extrabold text-sm rounded-2xl shadow-xl hover:bg-zinc-900 cursor-pointer"
           >
-            Try Again
+            Start Fresh Assessment
           </button>
         </div>
       </DashboardLayout>
@@ -182,12 +169,11 @@ export const AssessmentResult: React.FC = () => {
   }
 
   // ============================================================
-  // READY — Show full result
+  // READY — Full Report Display
   // ============================================================
   const { result, metrics, errors } = data;
   const overallScore = result?.overall_score ?? 0;
 
-  // Build dimension scores map
   const dimensionScores: Record<string, { score: number; confidence: number; evidence: string[] }> = {};
   if (result) {
     dimensionScores.pronunciation = { score: result.pronunciation_score ?? 0, confidence: 0, evidence: [] };
@@ -200,7 +186,6 @@ export const AssessmentResult: React.FC = () => {
     dimensionScores.conversational = { score: result.conversational_score ?? 0, confidence: 0, evidence: [] };
   }
 
-  // Enrich with metric evidence
   metrics.forEach((m: AssessmentDimensionScore) => {
     if (dimensionScores[m.dimension]) {
       dimensionScores[m.dimension].confidence = m.confidence ?? 0;
@@ -209,258 +194,215 @@ export const AssessmentResult: React.FC = () => {
   });
 
   return (
-    <DashboardLayout title="Assessment Result">
-      <div className="max-w-4xl mx-auto space-y-8 pb-12">
-        {/* Back Button */}
-        <button
-          onClick={() => navigate("/assessment")}
-          className="flex items-center gap-1 text-sm font-semibold text-gray-500 hover:text-gray-800 transition cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Assessments
-        </button>
+    <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
+      <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] p-6 sm:p-10 text-white font-['Inter',sans-serif]">
+        <div className="max-w-4xl mx-auto space-y-8 pb-12">
+          
+          {/* Back Nav Bar */}
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => navigate("/assessment")}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/30 backdrop-blur-md border border-white/20 text-xs font-extrabold hover:bg-black/50 transition cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Assessment</span>
+            </button>
 
-        {/* Overall Score Card */}
-        <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-black text-white rounded-3xl p-8 border border-zinc-800 shadow-xl">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Trophy className="w-5 h-5 text-amber-400" />
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">
-                  Overall Score
-                </span>
+            <span className="text-xs font-bold text-white/80 bg-black/20 px-3 py-1.5 rounded-full border border-white/10">
+              Session #{data.session.id} · {formatTime(data.session.duration_seconds || 0)}
+            </span>
+          </div>
+
+          {/* Hero Score Banner */}
+          <div className="bg-black/35 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center sm:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-orange-200 text-xs font-bold uppercase tracking-wider">
+                <Trophy className="w-3.5 h-3.5 text-amber-300" />
+                <span>Verified AI Assessment</span>
               </div>
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-6xl font-black">{Math.round(overallScore)}</span>
-                <span className="text-xl text-zinc-500 font-bold">/100</span>
-              </div>
-              <p className="text-sm font-bold text-zinc-400">{getScoreLabel(overallScore)}</p>
+              <h1 className="text-4xl sm:text-5xl font-black text-white">
+                {Math.round(overallScore)} <span className="text-2xl text-white/60 font-semibold">/ 100</span>
+              </h1>
+              <p className="text-lg font-bold text-orange-200">
+                {getScoreLabel(overallScore)}
+              </p>
             </div>
 
-            {/* Score ring */}
-            <div className="relative w-28 h-28">
+            {/* Circular Gauge */}
+            <div className="relative w-28 h-28 shrink-0">
               <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#27272a" strokeWidth="3" />
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="3" />
                 <circle
                   cx="18"
                   cy="18"
                   r="15.5"
                   fill="none"
-                  stroke={overallScore >= 80 ? "#10b981" : overallScore >= 60 ? "#f59e0b" : "#ef4444"}
-                  strokeWidth="3"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.2"
                   strokeDasharray={`${(overallScore / 100) * 97.4} 97.4`}
                   strokeLinecap="round"
                   className="transition-all duration-1000"
                 />
               </svg>
+              <div className="absolute inset-0 flex items-center justify-center font-black text-sm text-white">
+                {Math.round(overallScore)}%
+              </div>
             </div>
           </div>
 
-          {/* Session meta */}
-          <div className="flex items-center gap-6 mt-6 pt-6 border-t border-zinc-800">
-            <div className="text-center">
-              <p className="text-xs text-zinc-500">Duration</p>
-              <p className="text-sm font-bold text-white">{formatTime(data.session.duration_seconds || 0)}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-xs text-zinc-500">Questions</p>
-              <p className="text-sm font-bold text-white">{data.session.question_count || 0}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-xs text-zinc-500">Date</p>
-              <p className="text-sm font-bold text-white">
-                {data.session.completed_at
-                  ? new Date(data.session.completed_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : "—"}
-              </p>
-            </div>
-          </div>
-        </div>
+          {/* Skill Breakdown Grid */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-black text-white">Skill Breakdown (8 Dimensions)</h2>
 
-        {/* Dimension Scores Grid */}
-        <div className="space-y-3">
-          <h3 className="text-lg font-bold text-[#1a0a3c]">Skill Breakdown</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {Object.entries(dimensionScores).map(([dim, info]) => {
-              const config = DIMENSION_CONFIG[dim] || {
-                label: dim,
-                color: "text-gray-700",
-                bgColor: "bg-gray-50",
-                borderColor: "border-gray-200",
-              };
-              const isExpanded = expandedDim === dim;
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {Object.entries(dimensionScores).map(([dim, info]) => {
+                const config = DIMENSION_CONFIG[dim] || { label: dim, badge: "Skill" };
+                const isExpanded = expandedDim === dim;
 
-              return (
-                <div key={dim} className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden`}>
-                  <button
-                    onClick={() => setExpandedDim(isExpanded ? null : dim)}
-                    className="w-full p-4 flex items-center justify-between cursor-pointer"
+                return (
+                  <div
+                    key={dim}
+                    className="bg-black/30 backdrop-blur-md rounded-2xl border border-white/15 overflow-hidden transition hover:border-white/30"
                   >
-                    <div className="flex items-center gap-3 flex-1">
-                      <div
-                        className={`w-12 h-12 rounded-xl ${config.bgColor} border ${config.borderColor} flex items-center justify-center`}
-                      >
-                        <span className={`text-lg font-black ${config.color}`}>{Math.round(info.score)}</span>
-                      </div>
-                      <div className="text-left flex-1">
-                        <p className="text-sm font-bold text-gray-800">{config.label}</p>
-                        <div className="w-full h-1.5 bg-gray-100 rounded-full mt-1.5">
-                          <div
-                            className={`h-full rounded-full transition-all duration-700 ${getScoreBarColor(info.score)}`}
-                            style={{ width: `${info.score}%` }}
-                          />
+                    <button
+                      onClick={() => setExpandedDim(isExpanded ? null : dim)}
+                      className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3.5 flex-1">
+                        <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-xl text-white shrink-0">
+                          {Math.round(info.score)}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-extrabold text-white truncate">{config.label}</div>
+                          <div className="text-[10px] font-semibold text-orange-200/90">{config.badge}</div>
+
+                          <div className="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+                            <div
+                              className="h-full bg-white rounded-full transition-all duration-700"
+                              style={{ width: `${info.score}%` }}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 ml-3">
-                      <span className={`text-xs font-bold ${getScoreColor(info.score)}`}>
-                        {getScoreLabel(info.score)}
-                      </span>
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4 text-gray-400" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-gray-400" />
-                      )}
-                    </div>
-                  </button>
 
-                  {/* Expanded evidence */}
-                  {isExpanded && info.evidence.length > 0 && (
-                    <div className="px-4 pb-4 border-t border-gray-50">
-                      <p className="text-[10px] font-bold uppercase text-gray-400 tracking-wider mt-3 mb-2">Evidence</p>
-                      <ul className="space-y-1.5">
-                        {info.evidence.map((e, i) => (
-                          <li key={i} className="text-xs text-gray-600 flex items-start gap-2">
-                            <span className="w-1 h-1 rounded-full bg-gray-400 mt-1.5 shrink-0" />
-                            {e}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                      <div className="ml-3 shrink-0">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-white/70" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-white/70" />
+                        )}
+                      </div>
+                    </button>
 
-        {/* Strengths & Weaknesses */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Strengths */}
-          {result?.strengths && (result.strengths as string[]).length > 0 && (
-            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-base font-bold text-[#1a0a3c]">Strengths</h3>
-              </div>
-              <ul className="space-y-2">
-                {(result.strengths as string[]).map((s, i) => (
-                  <li
-                    key={i}
-                    className="text-sm text-gray-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-100 flex items-start gap-2"
-                  >
-                    <span className="text-emerald-500 font-bold text-xs mt-0.5">✓</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Weaknesses */}
-          {result?.weaknesses && (result.weaknesses as string[]).length > 0 && (
-            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
-              <div className="flex items-center gap-2">
-                <TrendingDown className="w-5 h-5 text-amber-600" />
-                <h3 className="text-base font-bold text-[#1a0a3c]">Areas for Improvement</h3>
-              </div>
-              <ul className="space-y-2">
-                {(result.weaknesses as string[]).map((w, i) => (
-                  <li
-                    key={i}
-                    className="text-sm text-gray-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-100 flex items-start gap-2"
-                  >
-                    <span className="text-amber-500 font-bold text-xs mt-0.5">!</span>
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        {/* Recommendations */}
-        {result?.recommendations && (result.recommendations as string[]).length > 0 && (
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-purple-600" />
-              <h3 className="text-base font-bold text-[#1a0a3c]">Recommendations</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {(result.recommendations as string[]).map((r, i) => (
-                <div
-                  key={i}
-                  className="bg-purple-50 px-4 py-3 rounded-xl border border-purple-100 text-sm text-gray-700"
-                >
-                  <span className="text-purple-600 font-bold text-xs mr-1">{i + 1}.</span> {r}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Detected Errors */}
-        {errors.length > 0 && (
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-[#1a0a3c]">Detected Errors ({errors.length})</h3>
-            <div className="space-y-3">
-              {errors.slice(0, 10).map((err, i) => (
-                <div key={i} className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                        err.severity === "high"
-                          ? "bg-red-100 text-red-700 border border-red-200"
-                          : err.severity === "medium"
-                          ? "bg-amber-100 text-amber-700 border border-amber-200"
-                          : "bg-gray-100 text-gray-600 border border-gray-200"
-                      }`}
-                    >
-                      {err.severity}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">
-                      {err.category}
-                    </span>
+                    {isExpanded && info.evidence.length > 0 && (
+                      <div className="px-4 pb-4 pt-2 border-t border-white/10 bg-black/20">
+                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-orange-200 mb-2">Evaluator Evidence</p>
+                        <ul className="space-y-1.5">
+                          {info.evidence.map((e, i) => (
+                            <li key={i} className="text-xs text-white/85 flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-white mt-1.5 shrink-0" />
+                              <span>{e}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  {err.detected_text && (
-                    <p className="text-xs text-red-600 font-mono bg-red-50 px-2 py-1 rounded">
-                      "{err.detected_text}"
-                    </p>
-                  )}
-                  {err.correction && (
-                    <p className="text-xs text-emerald-700 font-mono bg-emerald-50 px-2 py-1 rounded">
-                      → "{err.correction}"
-                    </p>
-                  )}
-                  {err.explanation && <p className="text-xs text-gray-600">{err.explanation}</p>}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-        )}
 
-        {/* Take Another Assessment CTA */}
-        <div className="text-center pt-4">
-          <button
-            onClick={() => navigate("/assessment")}
-            className="bg-black text-white font-bold text-sm px-8 py-3.5 rounded-2xl hover:bg-zinc-800 transition inline-flex items-center gap-2 shadow-lg cursor-pointer"
-          >
-            <Mic className="w-4 h-4" />
-            Take Another Assessment
-          </button>
+          {/* Strengths & Weaknesses */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Strengths */}
+            {result?.strengths && (result.strengths as string[]).length > 0 && (
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-3">
+                <div className="flex items-center gap-2 text-white font-extrabold text-base">
+                  <TrendingUp className="w-5 h-5 text-emerald-400" />
+                  <span>Key Strengths</span>
+                </div>
+                <ul className="space-y-2">
+                  {(result.strengths as string[]).map((s, i) => (
+                    <li key={i} className="text-xs sm:text-sm text-white/90 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/10 flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Areas for Improvement */}
+            {result?.weaknesses && (result.weaknesses as string[]).length > 0 && (
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-3">
+                <div className="flex items-center gap-2 text-white font-extrabold text-base">
+                  <TrendingDown className="w-5 h-5 text-amber-300" />
+                  <span>Areas for Improvement</span>
+                </div>
+                <ul className="space-y-2">
+                  {(result.weaknesses as string[]).map((w, i) => (
+                    <li key={i} className="text-xs sm:text-sm text-white/90 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/10 flex items-start gap-2">
+                      <span className="w-4 h-4 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
+                      <span>{w}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Recommendations */}
+          {result?.recommendations && (result.recommendations as string[]).length > 0 && (
+            <div className="bg-black/30 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-4">
+              <div className="flex items-center gap-2 text-white font-extrabold text-base">
+                <Lightbulb className="w-5 h-5 text-amber-300" />
+                <span>Actionable Recommendations</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {(result.recommendations as string[]).map((r, i) => (
+                  <div key={i} className="bg-white/10 rounded-xl p-4 border border-white/10 text-xs sm:text-sm text-white/90 leading-relaxed">
+                    <span className="font-black text-amber-300 mr-1.5">{i + 1}.</span>
+                    {r}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Errors Detected */}
+          {errors && errors.length > 0 && (
+            <div className="bg-black/30 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-4">
+              <h3 className="text-base font-extrabold text-white">Detected Speech & Grammar Corrections ({errors.length})</h3>
+              <div className="space-y-2.5">
+                {errors.slice(0, 8).map((err, i) => (
+                  <div key={i} className="bg-black/40 rounded-xl p-3.5 border border-white/10 space-y-1.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">
+                        {err.category}
+                      </span>
+                    </div>
+                    {err.detected_text && <p className="text-red-300 font-mono">"{err.detected_text}"</p>}
+                    {err.correction && <p className="text-emerald-300 font-mono font-bold">→ "{err.correction}"</p>}
+                    {err.explanation && <p className="text-white/70">{err.explanation}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CTA */}
+          <div className="text-center pt-4">
+            <button
+              onClick={() => navigate("/assessment")}
+              className="px-8 h-14 bg-black hover:bg-zinc-900 text-white font-extrabold text-sm rounded-2xl inline-flex items-center gap-2.5 shadow-2xl transition hover:scale-105 active:scale-95 cursor-pointer border border-white/20"
+            >
+              <Mic className="w-5 h-5 text-orange-400" />
+              <span>Take Another Speaking Assessment</span>
+            </button>
+          </div>
+
         </div>
       </div>
     </DashboardLayout>
