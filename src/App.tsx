@@ -13,6 +13,8 @@ import { Statistics } from "./features/statistics/Statistics";
 import { VocabularyVault } from "./features/dashboard/VocabularyVault";
 import { Profile } from "./features/profile/Profile";
 import { NotFound } from "./features/common/NotFound";
+import { SpeakingAssessment } from "./features/assessment/SpeakingAssessment";
+import { AssessmentResult } from "./features/assessment/AssessmentResult";
 import { getCurrentUser } from "./lib/api/auth";
 
 const ScrollToTop = () => {
@@ -55,6 +57,10 @@ export const App: React.FC = () => {
           <Route path="/statistics" element={<ProtectedRoute><Statistics /></ProtectedRoute>} />
           <Route path="/vocabulary" element={<ProtectedRoute><VocabularyVault /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+          {/* English Speaking Assessment */}
+          <Route path="/assessment" element={<ProtectedRoute><SpeakingAssessment /></ProtectedRoute>} />
+          <Route path="/assessment/:sessionId/result" element={<ProtectedRoute><AssessmentResult /></ProtectedRoute>} />
 
           {/* Catch-all 404 */}
           <Route path="*" element={<NotFound />} />

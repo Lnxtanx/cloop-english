@@ -7,7 +7,8 @@ import {
   BarChart3, 
   BookMarked, 
   User, 
-  LogOut
+  LogOut,
+  Mic
 } from "lucide-react";
 import { logoutUser, getCurrentUser } from "@/lib/api/auth";
 
@@ -19,6 +20,7 @@ export const AppSidebar: React.FC = () => {
     { title: "Home", url: "/dashboard", icon: Home },
     { title: "Fluency Modules", url: "/modules", icon: BookOpen },
     { title: "Chat with AI Tutor", url: "/tutor-chat", icon: MessageCircle },
+    { title: "Speaking Assessment", url: "/assessment", icon: Mic },
     { title: "Fluency Dashboard", url: "/statistics", icon: BarChart3 },
     { title: "Vocabulary Vault", url: "/vocabulary", icon: BookMarked },
     { title: "Profile", url: "/profile", icon: User },
