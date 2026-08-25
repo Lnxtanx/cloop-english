@@ -100,17 +100,30 @@ export const SpeakingAssessment: React.FC = () => {
     }
   }, [pageState, session?.id, gemini.isConnected, gemini.connectionStatus]);
 
-  // End assessment
+  // Automatic transition when Eva completes the assessment by herself
+  useEffect(() => {
+    if (gemini.assessmentCompleted && session?.id) {
+      console.log("🎯 Eva concluded the session. Auto-navigating to results...");
+      setPageState("processing");
+      setTimeout(() => {
+        gemini.disconnect();
+        navigate(`/assessment/${session.id}/result`);
+      }, 1200);
+    }
+  }, [gemini.assessmentCompleted, session?.id, navigate]);
+
+  // End assessment (manual user completion)
   const handleEnd = useCallback(async () => {
     if (!session) return;
 
-    gemini.disconnect();
+    // Trigger Eva to finalize evaluation
+    gemini.triggerEvaluation();
     setPageState("processing");
 
     try {
       await completeAssessmentSession(session.id, gemini.questionCount, gemini.sessionTime);
 
-      // Start polling for READY status
+      // Start polling for READY status (if not already instant)
       let polls = 0;
       pollRef.current = setInterval(async () => {
         polls++;
@@ -120,6 +133,7 @@ export const SpeakingAssessment: React.FC = () => {
           if (updated.assessment_status === "READY") {
             clearInterval(pollRef.current!);
             pollRef.current = null;
+            gemini.disconnect();
             navigate(`/assessment/${session.id}/result`);
           } else if (updated.assessment_status === "FAILED") {
             clearInterval(pollRef.current!);
@@ -129,15 +143,17 @@ export const SpeakingAssessment: React.FC = () => {
         } catch {
           // continue polling
         }
-        if (polls > 40) {
+        if (polls > 20) {
           clearInterval(pollRef.current!);
           pollRef.current = null;
+          gemini.disconnect();
           navigate(`/assessment/${session.id}/result`);
         }
-      }, 3000);
+      }, 1500);
     } catch (err) {
       console.error("Failed to complete:", err);
-      setPageState("error");
+      gemini.disconnect();
+      navigate(`/assessment/${session.id}/result`);
     }
   }, [session, gemini, navigate]);
 

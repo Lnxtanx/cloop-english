@@ -12,6 +12,7 @@ export interface GeminiLiveSessionState {
   questionCount: number;
   error: string | null;
   connectionStatus: "disconnected" | "connecting" | "connected" | "error";
+  assessmentCompleted: { sessionId: number; overallScore: number; cefrLevel: string } | null;
 }
 
 interface GeminiMessage {
@@ -23,6 +24,9 @@ interface GeminiMessage {
   questionCount?: number;
   code?: number;
   reason?: string;
+  sessionId?: number;
+  overallScore?: number;
+  cefrLevel?: string;
 }
 
 // ============================================================
@@ -153,6 +157,7 @@ export function useGeminiLiveSession(sessionId: number | null) {
     questionCount: 0,
     error: null,
     connectionStatus: "disconnected",
+    assessmentCompleted: null,
   });
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -313,6 +318,18 @@ export function useGeminiLiveSession(sessionId: number | null) {
               }));
               break;
 
+            case "assessment_completed":
+              console.log("[GeminiLive] Assessment completed natively by Eva:", msg);
+              setState((s) => ({
+                ...s,
+                assessmentCompleted: {
+                  sessionId: msg.sessionId || sessionId || 0,
+                  overallScore: msg.overallScore || 0,
+                  cefrLevel: msg.cefrLevel || "B2",
+                },
+              }));
+              break;
+
             case "interrupted":
               if (streamerRef.current) {
                 streamerRef.current.stop();
@@ -357,6 +374,15 @@ export function useGeminiLiveSession(sessionId: number | null) {
   }, [sessionId]);
 
   /**
+   * Manually trigger Eva to finalize and submit evaluation immediately
+   */
+  const triggerEvaluation = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "trigger_evaluation" }));
+    }
+  }, []);
+
+  /**
    * Disconnect and cleanup all resources
    */
   const disconnect = useCallback(() => {
@@ -399,6 +425,7 @@ export function useGeminiLiveSession(sessionId: number | null) {
       questionCount: 0,
       error: null,
       connectionStatus: "disconnected",
+      assessmentCompleted: null,
     });
   }, []);
 
@@ -412,5 +439,6 @@ export function useGeminiLiveSession(sessionId: number | null) {
     ...state,
     connect,
     disconnect,
+    triggerEvaluation,
   };
 }
