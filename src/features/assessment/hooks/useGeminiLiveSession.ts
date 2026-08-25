@@ -107,9 +107,14 @@ export function useGeminiLiveSession(sessionId: number | null) {
       const isPcm = mimeType.includes("pcm") || mimeType.includes("raw");
       const sampleRate = mimeType.includes("24000") ? 24000 : 16000;
 
+      if (audioContextRef.current.state === "suspended") {
+        audioContextRef.current.resume().catch(() => {});
+      }
+
       if (isPcm) {
-        // PCM16 data — convert to AudioBuffer
-        const pcm16 = new Int16Array(bytes.buffer);
+        // PCM16 data — convert to AudioBuffer safely
+        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        const pcm16 = new Int16Array(buffer);
         const float32 = new Float32Array(pcm16.length);
         for (let i = 0; i < pcm16.length; i++) {
           float32[i] = pcm16[i] / 32768;
@@ -166,6 +171,9 @@ export function useGeminiLiveSession(sessionId: number | null) {
     try {
       // 1. Init AudioContext
       const audioCtx = new AudioContext({ sampleRate: 16000 });
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
       audioContextRef.current = audioCtx;
 
       // 2. Request microphone
