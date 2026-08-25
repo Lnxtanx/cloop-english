@@ -28,11 +28,15 @@ interface GeminiMessage {
 // Hook
 // ============================================================
 
-const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "https://api.cloopapp.com").trim().replace(/\/$/, "");
-// Derive WS URL from API base
 function getWsUrl(): string {
-  const base = RAW_BASE.replace(/^http/, "ws").replace(/\/api$/, "");
-  return base;
+  if (import.meta.env.VITE_API_BASE_URL) {
+    const raw = (import.meta.env.VITE_API_BASE_URL as string).trim().replace(/\/$/, "");
+    return raw.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://").replace(/\/api$/i, "");
+  }
+  if (typeof window !== "undefined" && window.location.hostname.includes("cloopapp.com")) {
+    return "wss://api.cloopapp.com";
+  }
+  return "ws://localhost:4000";
 }
 
 export function useGeminiLiveSession(sessionId: number | null) {

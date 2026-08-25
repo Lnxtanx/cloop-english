@@ -26,6 +26,7 @@ import {
   getAssessmentSession,
   type AssessmentSession,
 } from "@/lib/api/assessment";
+import { loginUser } from "@/lib/api/auth";
 import { useGeminiLiveSession } from "./hooks/useGeminiLiveSession";
 import { formatTime } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ export const SpeakingAssessment: React.FC = () => {
   const [micPermission, setMicPermission] = useState<"unknown" | "granted" | "denied">("unknown");
   const [isStarting, setIsStarting] = useState(false);
   const [pollCount, setPollCount] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string>("");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const gemini = useGeminiLiveSession(session?.id ?? null);
@@ -62,13 +64,29 @@ export const SpeakingAssessment: React.FC = () => {
   // Start assessment
   const handleStart = useCallback(async () => {
     setIsStarting(true);
+    setErrorMessage("");
     try {
+      // Check if current user has a valid token; if it's a demo-token, try silent login
+      const token = localStorage.getItem("cloop_token");
+      const userStr = localStorage.getItem("cloop_user");
+      if ((!token || token.startsWith("demo-token-") || token.startsWith("mock-token-")) && userStr) {
+        try {
+          const u = JSON.parse(userStr);
+          if (u.email || u.name) {
+            await loginUser(u.email || u.name);
+          }
+        } catch {
+          // ignore
+        }
+      }
+
       const newSession = await createAssessmentSession();
       setSession(newSession);
       setPageState("active");
       await new Promise<void>((r) => setTimeout(r, 300));
     } catch (err: any) {
       console.error("Failed to start:", err);
+      setErrorMessage(err.message || "Failed to start assessment");
       setPageState("error");
     } finally {
       setIsStarting(false);
@@ -462,19 +480,22 @@ export const SpeakingAssessment: React.FC = () => {
         </div>
         <div className="text-center space-y-2">
           <h2 className="text-2xl font-black text-white">Session Interrupted</h2>
-          <p className="text-sm text-white/80 max-w-sm">
-            We encountered an issue during your assessment session. You can restart anytime.
+          <p className="text-sm text-white/90 max-w-md bg-black/30 backdrop-blur-md px-4 py-3 rounded-xl border border-white/15">
+            {errorMessage || "We encountered an issue during your assessment session. You can restart anytime."}
           </p>
         </div>
-        <button
-          onClick={() => {
-            setPageState("pre-session");
-            setSession(null);
-          }}
-          className="bg-black text-white font-bold text-sm px-8 py-3.5 rounded-2xl hover:bg-zinc-900 transition shadow-2xl cursor-pointer"
-        >
-          Try Again
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              setPageState("pre-session");
+              setSession(null);
+              setErrorMessage("");
+            }}
+            className="bg-black text-white font-bold text-sm px-8 py-3.5 rounded-2xl hover:bg-zinc-900 transition shadow-2xl cursor-pointer"
+          >
+            Try Again
+          </button>
+        </div>
       </div>
     </DashboardLayout>
   );
