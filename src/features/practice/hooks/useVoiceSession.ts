@@ -23,6 +23,7 @@ export interface VoiceSessionHookState {
   } | null
   micVolume: number
   aiVolume: number
+  frequencyData: number[] // 16 frequency bands for visualizer (0 to 1)
 }
 
 interface VoiceMessage {
@@ -43,6 +44,40 @@ interface VoiceMessage {
 }
 
 // ============================================================
+// Helper Utilities
+// ============================================================
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  let binary = ''
+  const bytes = new Uint8Array(buffer)
+  const len = bytes.byteLength
+  for (let i = 0; i < len; i++) {
+    binary += String.fromCharCode(bytes[i])
+  }
+  return btoa(binary)
+}
+
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binaryString = atob(base64)
+  const bytes = new Uint8Array(binaryString.length)
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i)
+  }
+  return bytes
+}
+
+function getWsUrl(): string {
+  if (import.meta.env.VITE_API_BASE_URL) {
+    const raw = (import.meta.env.VITE_API_BASE_URL as string).trim().replace(/\/$/, '')
+    return raw.replace(/^https:\/\//i, 'wss://').replace(/^http:\/\//i, 'ws://').replace(/\/api$/i, '')
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.includes('cloopapp.com')) {
+    return 'wss://api.cloopapp.com'
+  }
+  return 'ws://localhost:4000'
+}
+
+// ============================================================
 // Google Gemini Live AudioStreamer (Scheduled PCM16 Web Audio)
 // ============================================================
 
@@ -51,15 +86,19 @@ class AudioStreamer {
   private sampleRate: number = 24000
   private scheduledTime: number = 0
   private gainNode: GainNode
+  public analyserNode: AnalyserNode
   private isPlaying: boolean = false
   public onPlayChange?: (isPlaying: boolean) => void
-  public onVolumeChange?: (volume: number) => void
   private activeSources: AudioBufferSourceNode[] = []
 
   constructor(context: AudioContext) {
     this.context = context
     this.gainNode = this.context.createGain()
-    this.gainNode.connect(this.context.destination)
+    this.analyserNode = this.context.createAnalyser()
+    this.analyserNode.fftSize = 64
+
+    this.gainNode.connect(this.analyserNode)
+    this.analyserNode.connect(this.context.destination)
   }
 
   addPCM16(chunk: Uint8Array) {
@@ -70,20 +109,14 @@ class AudioStreamer {
     const float32 = new Float32Array(chunk.length / 2)
     const dataView = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength)
 
-    let sumSquares = 0
     for (let i = 0; i < chunk.length / 2; i++) {
       try {
         const int16 = dataView.getInt16(i * 2, true) // Little-endian
-        const normalized = int16 < 0 ? int16 / 32768 : int16 / 32767
-        float32[i] = normalized
-        sumSquares += normalized * normalized
+        float32[i] = int16 < 0 ? int16 / 32768 : int16 / 32767
       } catch {
         // ignore bounds
       }
     }
-
-    const rms = Math.sqrt(sumSquares / float32.length)
-    this.onVolumeChange?.(Math.min(1, rms * 4))
 
     const audioBuffer = this.context.createBuffer(1, float32.length, this.sampleRate)
     audioBuffer.getChannelData(0).set(float32)
@@ -111,7 +144,6 @@ class AudioStreamer {
       if (this.context.currentTime >= this.scheduledTime - 0.08) {
         this.isPlaying = false
         this.onPlayChange?.(false)
-        this.onVolumeChange?.(0)
       }
     }
   }
@@ -126,21 +158,7 @@ class AudioStreamer {
     this.activeSources = []
     this.isPlaying = false
     this.onPlayChange?.(false)
-    this.onVolumeChange?.(0)
   }
-}
-
-// ============================================================
-// Base64 helper
-// ============================================================
-
-function base64ToUint8Array(base64: string): Uint8Array {
-  const binaryString = atob(base64)
-  const bytes = new Uint8Array(binaryString.length)
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i)
-  }
-  return bytes
 }
 
 // ============================================================
@@ -166,17 +184,20 @@ export function useVoiceSession(
     sessionCompleted: null,
     micVolume: 0,
     aiVolume: 0,
+    frequencyData: Array(16).fill(0),
   })
 
   const wsRef = useRef<WebSocket | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const audioStreamerRef = useRef<AudioStreamer | null>(null)
   const micStreamRef = useRef<MediaStream | null>(null)
-  const processorRef = useRef<ScriptProcessorNode | null>(null)
+  const micAnalyserRef = useRef<AnalyserNode | null>(null)
+  const scriptNodeRef = useRef<ScriptProcessorNode | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const animFrameRef = useRef<number | null>(null)
   const isConnectingRef = useRef(false)
 
-  // Timer: increment session time every second when connected
+  // Timer: increment session time
   useEffect(() => {
     if (state.isConnected) {
       timerRef.current = setInterval(() => {
@@ -200,12 +221,13 @@ export function useVoiceSession(
   // Disconnect cleanly
   const disconnect = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current)
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
 
-    if (processorRef.current) {
+    if (scriptNodeRef.current) {
       try {
-        processorRef.current.disconnect()
+        scriptNodeRef.current.disconnect()
       } catch {}
-      processorRef.current = null
+      scriptNodeRef.current = null
     }
 
     if (micStreamRef.current) {
@@ -242,84 +264,54 @@ export function useVoiceSession(
       connectionStatus: 'disconnected',
       micVolume: 0,
       aiVolume: 0,
+      frequencyData: Array(16).fill(0),
     }))
     isConnectingRef.current = false
   }, [])
 
-  // Start microphone streaming (16kHz PCM16 Little-Endian)
-  const startMicrophone = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          sampleRate: 16000,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      })
-      micStreamRef.current = stream
+  // Frequency visualizer loop
+  const startVisualizerLoop = useCallback(() => {
+    const updateFrequencies = () => {
+      let bands: number[] = Array(16).fill(0)
+      let currentMicVol = 0
+      let currentAiVol = 0
 
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
-      const inputCtx = new AudioCtx({ sampleRate: 16000 })
-      const source = inputCtx.createMediaStreamSource(stream)
-
-      // ScriptProcessorNode for raw PCM extraction
-      const processor = inputCtx.createScriptProcessor(4096, 1, 1)
-      processorRef.current = processor
-
-      processor.onaudioprocess = (e) => {
-        const inputData = e.inputBuffer.getChannelData(0)
-
-        // Calculate mic RMS volume for visualizer
-        let sumSquares = 0
-        for (let i = 0; i < inputData.length; i++) {
-          sumSquares += inputData[i] * inputData[i]
+      // Read from AI analyser if AI is speaking
+      if (audioStreamerRef.current && state.isAiSpeaking) {
+        const analyser = audioStreamerRef.current.analyserNode
+        const data = new Uint8Array(analyser.frequencyBinCount)
+        analyser.getByteFrequencyData(data)
+        for (let i = 0; i < 16; i++) {
+          const idx = Math.floor((i / 16) * data.length)
+          bands[i] = data[idx] / 255
         }
-        const rms = Math.sqrt(sumSquares / inputData.length)
-        const micVol = Math.min(1, rms * 5)
-        const isSpeaking = micVol > 0.08
-
-        setState((prev) => ({
-          ...prev,
-          micVolume: micVol,
-          isUserSpeaking: isSpeaking,
-        }))
-
-        // Convert Float32 to 16-bit PCM (Little-Endian)
-        const pcm16 = new Int16Array(inputData.length)
-        for (let i = 0; i < inputData.length; i++) {
-          const s = Math.max(-1, Math.min(1, inputData[i]))
-          pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff
+        currentAiVol = bands.reduce((a, b) => a + b, 0) / 16
+      }
+      // Read from Mic analyser if user is speaking
+      else if (micAnalyserRef.current) {
+        const analyser = micAnalyserRef.current
+        const data = new Uint8Array(analyser.frequencyBinCount)
+        analyser.getByteFrequencyData(data)
+        for (let i = 0; i < 16; i++) {
+          const idx = Math.floor((i / 16) * data.length)
+          bands[i] = data[idx] / 255
         }
-
-        // Base64 encode and send over WebSocket
-        const uint8 = new Uint8Array(pcm16.buffer)
-        let binary = ''
-        const chunkSize = 8192
-        for (let i = 0; i < uint8.length; i += chunkSize) {
-          binary += String.fromCharCode.apply(null, Array.from(uint8.subarray(i, i + chunkSize)))
-        }
-        const base64Audio = btoa(binary)
-
-        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-          wsRef.current.send(
-            JSON.stringify({
-              type: 'audio_chunk',
-              data: base64Audio,
-              mimeType: 'audio/pcm;rate=16000',
-            })
-          )
-        }
+        currentMicVol = bands.reduce((a, b) => a + b, 0) / 16
       }
 
-      source.connect(processor)
-      processor.connect(inputCtx.destination)
-    } catch (err: any) {
-      console.error('[Voice Hook] Failed to start microphone:', err)
-      setState((prev) => ({ ...prev, error: 'Microphone access denied: ' + err.message }))
+      setState((prev) => ({
+        ...prev,
+        frequencyData: bands,
+        micVolume: currentMicVol,
+        aiVolume: currentAiVol,
+        isUserSpeaking: currentMicVol > 0.05,
+      }))
+
+      animFrameRef.current = requestAnimationFrame(updateFrequencies)
     }
-  }, [])
+
+    animFrameRef.current = requestAnimationFrame(updateFrequencies)
+  }, [state.isAiSpeaking])
 
   // Connect to backend WebSocket proxy
   const connect = useCallback(async () => {
@@ -342,26 +334,91 @@ export function useVoiceSession(
     }))
 
     try {
-      // 1. Initialise output AudioContext (24kHz for Gemini Aoede voice)
+      // 1. Initialise AudioContext
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
-      const outCtx = new AudioCtx({ sampleRate: 24000 })
-      audioContextRef.current = outCtx
+      const audioCtx = new AudioCtx({ sampleRate: 16000 })
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume()
+      }
+      audioContextRef.current = audioCtx
 
-      const streamer = new AudioStreamer(outCtx)
+      // 2. Initialise AudioStreamer
+      const streamer = new AudioStreamer(audioCtx)
       streamer.onPlayChange = (isPlaying) => {
         setState((prev) => ({ ...prev, isAiSpeaking: isPlaying }))
       }
-      streamer.onVolumeChange = (vol) => {
-        setState((prev) => ({ ...prev, aiVolume: vol }))
-      }
       audioStreamerRef.current = streamer
 
-      // 2. Build WebSocket URL
+      // 3. Setup user microphone
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          sampleRate: 16000,
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      })
+      micStreamRef.current = stream
+
+      const micSource = audioCtx.createMediaStreamSource(stream)
+      const micAnalyser = audioCtx.createAnalyser()
+      micAnalyser.fftSize = 64
+      micSource.connect(micAnalyser)
+      micAnalyserRef.current = micAnalyser
+
+      // 4. Setup AudioWorklet / ScriptProcessor for PCM16 capture
+      try {
+        await audioCtx.audioWorklet.addModule('/audioWorklet.js')
+        const workletNode = new AudioWorkletNode(audioCtx, 'audio-capture-processor')
+        micSource.connect(workletNode)
+
+        workletNode.port.onmessage = (event) => {
+          if (event.data.type === 'audio_data' && wsRef.current?.readyState === WebSocket.OPEN) {
+            const pcm16Buffer = event.data.pcm16
+            const base64 = arrayBufferToBase64(pcm16Buffer)
+            wsRef.current.send(
+              JSON.stringify({
+                type: 'audio_chunk',
+                data: base64,
+                mimeType: 'audio/pcm;rate=16000',
+              })
+            )
+          }
+        }
+      } catch {
+        // Fallback to ScriptProcessorNode
+        const scriptNode = audioCtx.createScriptProcessor(2048, 1, 1)
+        micSource.connect(scriptNode)
+        scriptNode.connect(audioCtx.destination)
+        scriptNodeRef.current = scriptNode
+
+        scriptNode.onaudioprocess = (e) => {
+          if (wsRef.current?.readyState !== WebSocket.OPEN) return
+          const input = e.inputBuffer.getChannelData(0)
+          const pcm16 = new Int16Array(input.length)
+          for (let i = 0; i < input.length; i++) {
+            const s = Math.max(-1, Math.min(1, input[i]))
+            pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff
+          }
+          const base64 = arrayBufferToBase64(pcm16.buffer)
+          wsRef.current.send(
+            JSON.stringify({
+              type: 'audio_chunk',
+              data: base64,
+              mimeType: 'audio/pcm;rate=16000',
+            })
+          )
+        }
+      }
+
+      // Start frequency visualizer
+      startVisualizerLoop()
+
+      // 5. Connect WebSocket to backend proxy
       const token = localStorage.getItem('cloop_token') || ''
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-      const wsHost = isLocalhost ? 'localhost:4000' : 'api.cloopapp.com'
-      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-      const wsUrl = `${wsProtocol}//${wsHost}/ws/voice?sessionId=${sessionId}&token=${token}&trackKey=${encodeURIComponent(trackKey)}&chapterKey=${encodeURIComponent(chapterKey)}&mode=${encodeURIComponent(mode)}`
+      const baseUrl = getWsUrl()
+      const wsUrl = `${baseUrl}/ws/assessment?sessionId=${sessionId}&token=${token}&trackKey=${encodeURIComponent(trackKey)}&chapterKey=${encodeURIComponent(chapterKey)}&mode=${encodeURIComponent(mode)}`
 
       console.log(`🔌 [Voice Hook] Connecting to ${wsUrl}...`)
       const ws = new WebSocket(wsUrl)
@@ -376,9 +433,6 @@ export function useVoiceSession(
           error: null,
         }))
         isConnectingRef.current = false
-
-        // Start microphone
-        startMicrophone()
       }
 
       ws.onmessage = (event) => {
@@ -434,20 +488,6 @@ export function useVoiceSession(
             }))
           }
 
-          // Legacy assessment completed
-          if (msg.type === 'assessment_completed') {
-            setState((prev) => ({
-              ...prev,
-              sessionCompleted: {
-                sessionId: msg.sessionId || sessionId,
-                summary: 'Your speaking assessment is complete.',
-                learnerDidWell: 'Good speaking flow.',
-                oneThingToFix: 'Check the result page for details.',
-                durationSeconds: prev.sessionTime,
-              },
-            }))
-          }
-
           // Error from backend
           if (msg.type === 'error') {
             console.error('[Voice Hook] Error from backend:', msg.message)
@@ -486,7 +526,7 @@ export function useVoiceSession(
       }))
       isConnectingRef.current = false
     }
-  }, [sessionId, trackKey, chapterKey, mode, startMicrophone])
+  }, [sessionId, trackKey, chapterKey, mode, startVisualizerLoop])
 
   // Trigger early wrap up
   const endSession = useCallback(() => {

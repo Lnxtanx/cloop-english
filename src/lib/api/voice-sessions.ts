@@ -75,7 +75,7 @@ export async function createVoiceSession(
   chapterKey?: string,
   mode: string = 'practice'
 ): Promise<VoiceSession> {
-  const res = await fetchWithAuth('/api/voice-sessions', {
+  const res = await fetchWithAuth('/voice-sessions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ trackKey, chapterKey, mode }),
@@ -92,7 +92,7 @@ export async function createVoiceSession(
  * Get details of a single voice session
  */
 export async function getVoiceSession(sessionId: number): Promise<VoiceSession> {
-  const res = await fetchWithAuth(`/api/voice-sessions/${sessionId}`)
+  const res = await fetchWithAuth(`/voice-sessions/${sessionId}`)
   if (!res.ok) {
     throw new Error('Failed to fetch voice session')
   }
@@ -107,7 +107,7 @@ export async function getVoiceSessionResult(sessionId: number): Promise<{
   result: PostSessionResult
   session: VoiceSession
 }> {
-  const res = await fetchWithAuth(`/api/voice-sessions/${sessionId}/result`)
+  const res = await fetchWithAuth(`/voice-sessions/${sessionId}/result`)
   if (!res.ok) {
     throw new Error('Failed to fetch session result')
   }
@@ -118,7 +118,7 @@ export async function getVoiceSessionResult(sessionId: number): Promise<{
  * Get recent session history
  */
 export async function getVoiceSessionHistory(limit: number = 10): Promise<VoiceSession[]> {
-  const res = await fetchWithAuth(`/api/voice-sessions/history/all?limit=${limit}`)
+  const res = await fetchWithAuth(`/voice-sessions/history/all?limit=${limit}`)
   if (!res.ok) return []
   const data = await res.json()
   return data.sessions || []
@@ -128,7 +128,7 @@ export async function getVoiceSessionHistory(limit: number = 10): Promise<VoiceS
  * Get cumulative mistakes for "My Mistakes" view
  */
 export async function getCumulativeMistakes(): Promise<any[]> {
-  const res = await fetchWithAuth('/api/voice-sessions/errors/cumulative')
+  const res = await fetchWithAuth('/voice-sessions/errors/cumulative')
   if (!res.ok) return []
   const data = await res.json()
   return data.mistakes || []
@@ -139,7 +139,7 @@ export async function getCumulativeMistakes(): Promise<any[]> {
  */
 export async function getLearnerProfile(): Promise<LearnerProfile | null> {
   try {
-    const res = await fetchWithAuth('/api/learner-profile')
+    const res = await fetchWithAuth('/learner-profile')
     if (!res.ok) return null
     const data = await res.json()
     return data.profile
