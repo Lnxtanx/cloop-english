@@ -1,0 +1,149 @@
+/**
+ * API client for Voice Practice Sessions (v2 Architecture)
+ */
+
+import { fetchWithAuth } from './interceptors'
+
+export interface VoiceSession {
+  id: number
+  user_id: number
+  track_key: string
+  chapter_key: string | null
+  session_mode: string
+  status: string
+  duration_seconds: number
+  words_spoken: number
+  questions_asked: number
+  tutor_name: string
+  audio_url: string | null
+  summary_text: string | null
+  learner_did_well: string | null
+  one_thing_to_fix: string | null
+  started_at: string | null
+  completed_at: string | null
+  created_at: string
+}
+
+export interface SessionError {
+  id: number
+  session_id: number
+  error_type: string
+  said: string | null
+  correct: string | null
+  target_word: string | null
+  detail: string | null
+  severity: string
+  confidence: string
+  corrected_aloud: boolean
+  learner_repeated_correctly: boolean | null
+  tier: string | null
+  count?: number
+}
+
+export interface PostSessionResult {
+  sessionId: number
+  durationSeconds: number
+  questionsAsked: number
+  wordsSpoken: number
+  summary: string
+  learnerDidWell: string
+  oneThingToFix: string
+  tiers: {
+    fixFirst: SessionError[]
+    soundsOff: SessionError[]
+    smallThings: SessionError[]
+    totalCount: number
+  }
+}
+
+export interface LearnerProfile {
+  id: number
+  user_id: number
+  native_language: string
+  english_level: string
+  total_sessions: number
+  total_minutes: number
+  open_errors: string[] | null
+  track_preferences: string[] | null
+}
+
+/**
+ * Create a new voice practice session
+ */
+export async function createVoiceSession(
+  trackKey: string,
+  chapterKey?: string,
+  mode: string = 'practice'
+): Promise<VoiceSession> {
+  const res = await fetchWithAuth('/api/voice-sessions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ trackKey, chapterKey, mode }),
+  })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new Error(data.error || 'Failed to create voice session')
+  }
+  const data = await res.json()
+  return data.session
+}
+
+/**
+ * Get details of a single voice session
+ */
+export async function getVoiceSession(sessionId: number): Promise<VoiceSession> {
+  const res = await fetchWithAuth(`/api/voice-sessions/${sessionId}`)
+  if (!res.ok) {
+    throw new Error('Failed to fetch voice session')
+  }
+  const data = await res.json()
+  return data.session
+}
+
+/**
+ * Get post-session result with 3-tier ranked errors and spoken summary
+ */
+export async function getVoiceSessionResult(sessionId: number): Promise<{
+  result: PostSessionResult
+  session: VoiceSession
+}> {
+  const res = await fetchWithAuth(`/api/voice-sessions/${sessionId}/result`)
+  if (!res.ok) {
+    throw new Error('Failed to fetch session result')
+  }
+  return await res.json()
+}
+
+/**
+ * Get recent session history
+ */
+export async function getVoiceSessionHistory(limit: number = 10): Promise<VoiceSession[]> {
+  const res = await fetchWithAuth(`/api/voice-sessions/history/all?limit=${limit}`)
+  if (!res.ok) return []
+  const data = await res.json()
+  return data.sessions || []
+}
+
+/**
+ * Get cumulative mistakes for "My Mistakes" view
+ */
+export async function getCumulativeMistakes(): Promise<any[]> {
+  const res = await fetchWithAuth('/api/voice-sessions/errors/cumulative')
+  if (!res.ok) return []
+  const data = await res.json()
+  return data.mistakes || []
+}
+
+/**
+ * Get current learner profile
+ */
+export async function getLearnerProfile(): Promise<LearnerProfile | null> {
+  try {
+    const res = await fetchWithAuth('/api/learner-profile')
+    if (!res.ok) return null
+    const data = await res.json()
+    return data.profile
+  } catch {
+    return null
+  }
+}

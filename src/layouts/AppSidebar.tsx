@@ -61,7 +61,6 @@ export const AppSidebar: React.FC = () => {
               <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-black" : "text-gray-500"}`} />
               <span>{item.title}</span>
             </Link>
-
           );
         })}
       </nav>
@@ -91,3 +90,5 @@ export const AppSidebar: React.FC = () => {
     </aside>
   );
 };
+
+export default AppSidebar;

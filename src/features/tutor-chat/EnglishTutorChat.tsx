@@ -379,7 +379,7 @@ export const EnglishTutorChat: React.FC = () => {
   const topicTitle = scenario?.title || "English Conversational Practice";
 
   return (
-    <DashboardLayout title={topicTitle} mainClassName="flex flex-col p-0 overflow-hidden">
+    <DashboardLayout title={topicTitle} mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden">
       <div className="flex-1 flex flex-col min-h-0 bg-[#F0F2F8]">
         {/* Purple Sub-header Bar (Matching cloop-website Image 1) */}
         <div className="shrink-0 flex items-center justify-between px-4 py-2.5 bg-purple-50/90 border-b border-purple-200">

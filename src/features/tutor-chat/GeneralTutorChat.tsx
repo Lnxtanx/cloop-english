@@ -114,7 +114,7 @@ export const GeneralTutorChat: React.FC = () => {
   };
 
   return (
-    <DashboardLayout title="Chat with AI Tutor" mainClassName="flex flex-col p-0 overflow-hidden">
+    <DashboardLayout title="Chat with AI Tutor" mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden">
       <div className="flex-1 flex flex-col min-h-0 bg-[#F0F2F8]">
         {/* Top Header Controls */}
         <div className="shrink-0 flex items-center justify-between px-4 py-2.5 bg-white border-b border-gray-200">

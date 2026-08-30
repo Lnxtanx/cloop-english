@@ -13,7 +13,10 @@ import { Statistics } from "./features/statistics/Statistics";
 import { VocabularyVault } from "./features/dashboard/VocabularyVault";
 import { Profile } from "./features/profile/Profile";
 import { NotFound } from "./features/common/NotFound";
-import { SpeakingAssessment } from "./features/assessment/SpeakingAssessment";
+import { VoiceTracksView } from "./features/assessment/VoiceTracksView";
+import { TrackChapters } from "./features/practice/TrackChapters";
+import { VoiceSessionView } from "./features/practice/VoiceSession";
+import { PostSession } from "./features/practice/PostSession";
 import { AssessmentResult } from "./features/assessment/AssessmentResult";
 import { getCurrentUser } from "./lib/api/auth";
 
@@ -48,7 +51,7 @@ export const App: React.FC = () => {
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/signup" element={<Signup />} />
 
-          {/* Protected Dashboard Routes */}
+          {/* Protected Dashboard & All Original Learning Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/modules" element={<ProtectedRoute><FluencyModules /></ProtectedRoute>} />
           <Route path="/subjects/:subjectId" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
@@ -58,9 +61,17 @@ export const App: React.FC = () => {
           <Route path="/vocabulary" element={<ProtectedRoute><VocabularyVault /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
-          {/* English Speaking Assessment */}
-          <Route path="/assessment" element={<ProtectedRoute><SpeakingAssessment /></ProtectedRoute>} />
+          {/* Voice Practice & Speaking Assessment Routes */}
+          <Route path="/assessment" element={<ProtectedRoute><VoiceTracksView /></ProtectedRoute>} />
+          <Route path="/assessment/:trackKey" element={<ProtectedRoute><TrackChapters /></ProtectedRoute>} />
+          <Route path="/assessment/:trackKey/:chapterKey" element={<ProtectedRoute><VoiceSessionView /></ProtectedRoute>} />
+          <Route path="/assessment/:trackKey/:chapterKey/result/:sessionId" element={<ProtectedRoute><PostSession /></ProtectedRoute>} />
           <Route path="/assessment/:sessionId/result" element={<ProtectedRoute><AssessmentResult /></ProtectedRoute>} />
+
+          {/* Practice alias routes */}
+          <Route path="/practice/:trackKey" element={<ProtectedRoute><TrackChapters /></ProtectedRoute>} />
+          <Route path="/practice/:trackKey/:chapterKey" element={<ProtectedRoute><VoiceSessionView /></ProtectedRoute>} />
+          <Route path="/practice/:trackKey/:chapterKey/result/:sessionId" element={<ProtectedRoute><PostSession /></ProtectedRoute>} />
 
           {/* Catch-all 404 */}
           <Route path="*" element={<NotFound />} />
