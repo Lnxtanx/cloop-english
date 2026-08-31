@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { useNavigate } from "react-router-dom";
-import { Clock, Filter, ChevronRight, BookOpen } from "lucide-react";
+import { Clock, Filter, ChevronRight, BookOpen, MessageCircle, Sparkles } from "lucide-react";
 import { fetchFluencyModules, FluencyModule } from "@/lib/api/modules";
 
 export const FluencyModules: React.FC = () => {
@@ -20,8 +20,31 @@ export const FluencyModules: React.FC = () => {
     : modules.filter(m => m.category.toLowerCase().includes(selectedCategory.toLowerCase()));
 
   return (
-    <DashboardLayout title="Fluency Modules & Courses">
+    <DashboardLayout title="Chat with AI Tutor & Modules">
       <div className="space-y-8 max-w-6xl mx-auto pb-12">
+        {/* Featured Free AI Tutor Chat Card */}
+        <div className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-black text-white p-6 sm:p-8 rounded-3xl border border-zinc-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+          <div className="space-y-3 z-10">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                <Sparkles className="w-3 h-3 text-purple-400" /> Free Practice & Doubts
+              </span>
+            </div>
+            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Chat with AI Tutor
+            </h3>
+            <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
+              Have an open English conversation, ask grammar and vocabulary questions, or get real-time sentence corrections on any topic.
+            </p>
+          </div>
+
+          <button
+            onClick={() => navigate("/tutor-chat")}
+            className="px-6 py-3.5 bg-white hover:bg-zinc-200 text-black rounded-2xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-black/30 cursor-pointer z-10 active:scale-95"
+          >
+            <MessageCircle className="w-4 h-4" /> Start AI Chat <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
         {/* Category Filters */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-gray-200">
           <Filter className="w-4 h-4 text-gray-400 mr-2" />

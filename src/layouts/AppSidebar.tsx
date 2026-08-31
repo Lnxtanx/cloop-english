@@ -19,7 +19,7 @@ export const AppSidebar: React.FC = () => {
   const navItems = [
     { title: "Home", url: "/dashboard", icon: Home },
     { title: "Chat with AI Tutor", url: "/modules", icon: MessageCircle },
-    { title: "Speaking Assessment", url: "/assessment", icon: Mic },
+    { title: "Speak with AI Tutor", url: "/assessment", icon: Mic },
     { title: "Fluency Dashboard", url: "/statistics", icon: BarChart3 },
     { title: "Vocabulary Vault", url: "/vocabulary", icon: BookMarked },
     { title: "Profile", url: "/profile", icon: User },
