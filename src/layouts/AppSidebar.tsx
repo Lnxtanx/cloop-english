@@ -18,8 +18,7 @@ export const AppSidebar: React.FC = () => {
 
   const navItems = [
     { title: "Home", url: "/dashboard", icon: Home },
-    { title: "Fluency Modules", url: "/modules", icon: BookOpen },
-    { title: "Chat with AI Tutor", url: "/tutor-chat", icon: MessageCircle },
+    { title: "Chat with AI Tutor", url: "/modules", icon: MessageCircle },
     { title: "Speaking Assessment", url: "/assessment", icon: Mic },
     { title: "Fluency Dashboard", url: "/statistics", icon: BarChart3 },
     { title: "Vocabulary Vault", url: "/vocabulary", icon: BookMarked },
@@ -46,7 +45,10 @@ export const AppSidebar: React.FC = () => {
       {/* Navigation Menu */}
       <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.url || (item.url !== "/dashboard" && location.pathname.startsWith(item.url));
+          const isActive =
+            location.pathname === item.url ||
+            (item.url !== "/dashboard" && location.pathname.startsWith(item.url)) ||
+            (item.url === "/modules" && (location.pathname.startsWith("/subjects") || location.pathname.startsWith("/tutor-chat") || location.pathname.startsWith("/chapters")));
           const Icon = item.icon;
           return (
             <Link
