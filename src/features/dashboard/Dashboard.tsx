@@ -17,6 +17,7 @@ import {
 import { getCurrentUser } from "@/lib/api/auth";
 import { TRACKS, TrackDef, getTrack, getChapter } from "@/lib/course-catalog";
 import { getDashboardData, type DashboardData } from "@/lib/api/voice-sessions";
+import { fetchFluencyModules, FluencyModule } from "@/lib/api/modules";
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   Briefcase,
@@ -52,15 +53,18 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const user = getCurrentUser();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [modules, setModules] = useState<FluencyModule[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getDashboardData()
-      .then((d) => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    Promise.all([
+      getDashboardData().catch(() => null),
+      fetchFluencyModules().catch(() => [])
+    ]).then(([d, mods]) => {
+      setData(d);
+      setModules(mods);
+      setLoading(false);
+    }).catch(() => setLoading(false));
   }, []);
 
   const firstName = user?.name ? user.name.split(" ")[0] : "Learner";
@@ -147,11 +151,102 @@ export const Dashboard: React.FC = () => {
           </div>
         )}
 
-        {/* ── Track Tiles ── */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-extrabold uppercase tracking-widest text-gray-400 px-1">
-            Practice Tracks
-          </h3>
+        {/* ── Curriculum Modules & Topic Chat Scenarios ── */}
+        {modules.length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#1a0a3c] tracking-tight">
+                  Academic Curriculum & Topic Chat
+                </h3>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">
+                  Pick a subject chapter to chat with your AI tutor and practice key concepts
+                </p>
+              </div>
+              <button
+                onClick={() => navigate("/modules")}
+                className="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+              >
+                View all <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {modules.map((mod) => (
+                <div
+                  key={mod.id}
+                  onClick={() => navigate(`/subjects/${mod.code || mod.id}`)}
+                  className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-black text-white rounded-2xl p-6 border border-zinc-800 shadow-md hover:border-purple-500/50 transition-all cursor-pointer flex flex-col justify-between h-full group"
+                >
+                  <div className="space-y-4">
+                    {/* Category Header */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 bg-white/10 px-2.5 py-0.5 rounded-full backdrop-blur-md">
+                        {mod.category || "ACADEMIC"}
+                      </span>
+                      <span className="text-xs text-zinc-400 font-semibold">
+                        {mod.scenariosCount || mod.scenarios?.length || 4} Scenarios
+                      </span>
+                    </div>
+
+                    {/* Module Title */}
+                    <div>
+                      <h4 className="text-lg font-black text-white group-hover:text-purple-200 transition-colors leading-tight">
+                        {mod.title}
+                      </h4>
+                      {mod.description && (
+                        <p className="text-xs text-zinc-400 font-medium line-clamp-2 mt-1">
+                          {mod.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-zinc-400 uppercase tracking-wider text-[10px]">Progress:</span>
+                        <span className="text-white font-extrabold">{mod.progressPercent || 0}%</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-purple-400 to-purple-200 transition-all duration-700"
+                          style={{ width: `${mod.progressPercent || 0}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA Button */}
+                  <div className="pt-5">
+                    <button className="w-full bg-white hover:bg-zinc-200 text-black font-extrabold text-xs h-10 rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-all group-hover:scale-[1.02] cursor-pointer">
+                      <Play className="w-3.5 h-3.5 fill-current" /> Start Topic Chat <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Spoken Practice Tracks ── */}
+        <div className="space-y-3 pt-2">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h3 className="text-lg font-black text-[#1a0a3c] tracking-tight">
+                Spoken English Voice Tracks
+              </h3>
+              <p className="text-xs text-gray-500 font-medium mt-0.5">
+                Real-time voice practice with Ravi — speech, grammar & pronunciation
+              </p>
+            </div>
+            <button
+              onClick={() => navigate("/assessment")}
+              className="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            >
+              All tracks <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {TRACKS.map((track: TrackDef) => {
               const IconComponent = ICON_MAP[track.icon] || MessageCircle;

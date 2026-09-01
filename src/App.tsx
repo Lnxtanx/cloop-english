@@ -9,7 +9,7 @@ import { Dashboard } from "./features/dashboard/Dashboard";
 import { FluencyModules } from "./features/modules/FluencyModules";
 import { SubjectChapters } from "./features/chapters/SubjectChapters";
 import { EnglishTutorChat } from "./features/tutor-chat/EnglishTutorChat";
-import { MyMistakes } from "./features/mistakes/MyMistakes";
+import { FluencyDashboard } from "./features/dashboard/FluencyDashboard";
 import { Profile } from "./features/profile/Profile";
 import { NotFound } from "./features/common/NotFound";
 import { VoiceTracksView } from "./features/assessment/VoiceTracksView";
@@ -56,8 +56,9 @@ export const App: React.FC = () => {
           <Route path="/subjects/:subjectId" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
           <Route path="/chapters" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
           <Route path="/tutor-chat" element={<ProtectedRoute><EnglishTutorChat /></ProtectedRoute>} />
-          <Route path="/mistakes" element={<ProtectedRoute><MyMistakes /></ProtectedRoute>} />
-          <Route path="/statistics" element={<Navigate to="/mistakes" replace />} />
+          <Route path="/fluency-dashboard" element={<ProtectedRoute><FluencyDashboard /></ProtectedRoute>} />
+          <Route path="/mistakes" element={<ProtectedRoute><FluencyDashboard /></ProtectedRoute>} />
+          <Route path="/statistics" element={<Navigate to="/fluency-dashboard" replace />} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
           {/* Voice Practice & Speaking Assessment Routes */}

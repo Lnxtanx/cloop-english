@@ -148,8 +148,16 @@ export async function getCumulativeMistakes(): Promise<CumulativeMistake[]> {
   return data.mistakes || []
 }
 
+export interface FluencyAreaStatus {
+  title: string
+  question: string
+  level: 'Getting Started' | 'Coming Along' | 'Mostly Clear' | 'Clear'
+  step: number // 1 to 4
+  percent: number // 25, 50, 75, 100
+}
+
 /**
- * Dashboard summary data for Home page
+ * Dashboard summary data for Home page & Fluency Dashboard
  */
 export interface DashboardData {
   continueSession: {
@@ -162,14 +170,30 @@ export interface DashboardData {
   recentSessionMinutes: number[]
   totalSessions: number
   totalMinutes: number
+  summaryParagraph?: string
+  learnerDidWell?: string | null
+  oneThingToFix?: string | null
+  fluencyAreas?: {
+    speakingClearly: FluencyAreaStatus
+    speakingSmoothly: FluencyAreaStatus
+    speakingCorrectly: FluencyAreaStatus
+    sayingEnough: FluencyAreaStatus
+  }
   topMistakes: {
     error_type: string
     said: string
     correct: string
     severity: string
+    detail?: string
     countThisWeek: number
   }[]
   topMistakeCount: number
+  tiers?: {
+    fixFirst: any[]
+    soundsOff: any[]
+    smallThings: any[]
+    totalCount: number
+  }
 }
 
 export async function getDashboardData(): Promise<DashboardData | null> {
