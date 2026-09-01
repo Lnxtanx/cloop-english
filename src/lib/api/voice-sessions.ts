@@ -125,13 +125,61 @@ export async function getVoiceSessionHistory(limit: number = 10): Promise<VoiceS
 }
 
 /**
- * Get cumulative mistakes for "My Mistakes" view
+ * Get cumulative mistakes for "My Mistakes" view (enhanced)
  */
-export async function getCumulativeMistakes(): Promise<any[]> {
+export interface CumulativeMistake {
+  error_type: string
+  said: string
+  correct: string
+  detail: string | null
+  severity: string
+  totalCount: number
+  countThisWeek: number
+  trend: number[]
+  confidenceDots: number // 0-5
+  isFixed: boolean
+  category: 'SOUNDS' | 'SENTENCES' | 'SPEAKING'
+}
+
+export async function getCumulativeMistakes(): Promise<CumulativeMistake[]> {
   const res = await fetchWithAuth('/voice-sessions/errors/cumulative')
   if (!res.ok) return []
   const data = await res.json()
   return data.mistakes || []
+}
+
+/**
+ * Dashboard summary data for Home page
+ */
+export interface DashboardData {
+  continueSession: {
+    trackKey: string
+    chapterKey: string
+    lastSessionAt: string
+  } | null
+  todayMinutes: number
+  lastSessionMinutes: number
+  recentSessionMinutes: number[]
+  totalSessions: number
+  totalMinutes: number
+  topMistakes: {
+    error_type: string
+    said: string
+    correct: string
+    severity: string
+    countThisWeek: number
+  }[]
+  topMistakeCount: number
+}
+
+export async function getDashboardData(): Promise<DashboardData | null> {
+  try {
+    const res = await fetchWithAuth('/voice-sessions/dashboard/summary')
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -147,3 +195,4 @@ export async function getLearnerProfile(): Promise<LearnerProfile | null> {
     return null
   }
 }
+

@@ -4,7 +4,7 @@ import {
   Home, 
   BookOpen, 
   MessageCircle, 
-  BarChart3, 
+  AlertTriangle, 
   User, 
   LogOut,
   Mic
@@ -19,7 +19,7 @@ export const AppSidebar: React.FC = () => {
     { title: "Home", url: "/dashboard", icon: Home },
     { title: "Chat with AI Tutor", url: "/modules", icon: MessageCircle },
     { title: "Speak with AI Tutor", url: "/assessment", icon: Mic },
-    { title: "Fluency Dashboard", url: "/statistics", icon: BarChart3 },
+    { title: "My Mistakes", url: "/mistakes", icon: AlertTriangle },
     { title: "Profile", url: "/profile", icon: User },
   ];
 
