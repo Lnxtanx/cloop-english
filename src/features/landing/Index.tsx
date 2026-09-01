@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { User, Globe, ShieldCheck, MessageSquare, Target, BarChart3, GraduationCap, Sparkles } from "lucide-react";
+import { User, Globe, ShieldCheck, MessageSquare, Target, BarChart3, GraduationCap, Sparkles, Mic } from "lucide-react";
 import { loginUser } from "@/lib/api/auth";
 
 export const Index: React.FC = () => {
@@ -30,7 +30,7 @@ export const Index: React.FC = () => {
       await loginUser(value);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err.message || "Could not connect to server. Please try again.");
+      setError(err?.message || "Failed to log in. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -40,22 +40,22 @@ export const Index: React.FC = () => {
     {
       icon: <MessageSquare className="w-5 h-5 text-black" />,
       iconBg: "bg-zinc-100",
-      title: "AI English Tutor",
-      desc: "Personalized help for fluency & real-world scenarios",
+      title: "Chat",
+      desc: "Chat with AI tutor and get live error correction",
       tags: ["24/7", "Conversations"],
     },
     {
-      icon: <Target className="w-5 h-5 text-[#22C55E]" />,
+      icon: <Mic className="w-5 h-5 text-[#22C55E]" />,
       iconBg: "bg-[#E9FBF0]",
-      title: "Real-time Correction",
-      desc: "Instant error detection with clear grammar explanations",
-      tags: ["Live", "Feedback"],
+      title: "Speak",
+      desc: "Practice spoken English in privacy",
+      tags: ["Live", "Spoken"],
     },
     {
       icon: <BarChart3 className="w-5 h-5 text-[#F59E0B]" />,
       iconBg: "bg-[#FEF3C7]",
-      title: "Fluency Score Predictor",
-      desc: "AI predicts your CEFR score based on practice",
+      title: "Fluency Rating",
+      desc: "Get your CEFR score instantly",
       tags: ["Analytics", "Insights"],
     },
     {
@@ -113,12 +113,12 @@ export const Index: React.FC = () => {
         {/* Headline */}
         <div className="text-center max-w-xl mb-4 md:mb-6">
           <h1 className="text-[1.75rem] md:text-[2.5rem] font-extrabold text-[#1a0a3c] leading-tight tracking-tight">
-            Master English fluency<br />
+            Practice English Fluency<br />
             with{" "}
-            <span className="text-black underline underline-offset-4 decoration-zinc-400">AI-powered learning</span>
+            <span className="text-black underline underline-offset-4 decoration-zinc-400">AI Tutor</span>
           </h1>
           <p className="mt-2 md:mt-3 text-gray-500 text-sm md:text-base font-medium">
-            For Business Professionals, Job Seekers, Students, and Everyday Conversations
+            For Business Professionals, Job Seekers, and Students
           </p>
 
           {/* Fluency Track Pills */}

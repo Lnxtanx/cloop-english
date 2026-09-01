@@ -10,7 +10,6 @@ import { FluencyModules } from "./features/modules/FluencyModules";
 import { SubjectChapters } from "./features/chapters/SubjectChapters";
 import { EnglishTutorChat } from "./features/tutor-chat/EnglishTutorChat";
 import { Statistics } from "./features/statistics/Statistics";
-import { VocabularyVault } from "./features/dashboard/VocabularyVault";
 import { Profile } from "./features/profile/Profile";
 import { NotFound } from "./features/common/NotFound";
 import { VoiceTracksView } from "./features/assessment/VoiceTracksView";
@@ -51,14 +50,13 @@ export const App: React.FC = () => {
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/signup" element={<Signup />} />
 
-          {/* Protected Dashboard & All Original Learning Routes */}
+          {/* Protected Dashboard & All Learning Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/modules" element={<ProtectedRoute><FluencyModules /></ProtectedRoute>} />
           <Route path="/subjects/:subjectId" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
           <Route path="/chapters" element={<ProtectedRoute><SubjectChapters /></ProtectedRoute>} />
           <Route path="/tutor-chat" element={<ProtectedRoute><EnglishTutorChat /></ProtectedRoute>} />
           <Route path="/statistics" element={<ProtectedRoute><Statistics /></ProtectedRoute>} />
-          <Route path="/vocabulary" element={<ProtectedRoute><VocabularyVault /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
           {/* Voice Practice & Speaking Assessment Routes */}

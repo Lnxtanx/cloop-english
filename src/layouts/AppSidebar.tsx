@@ -5,7 +5,6 @@ import {
   BookOpen, 
   MessageCircle, 
   BarChart3, 
-  BookMarked, 
   User, 
   LogOut,
   Mic
@@ -21,7 +20,6 @@ export const AppSidebar: React.FC = () => {
     { title: "Chat with AI Tutor", url: "/modules", icon: MessageCircle },
     { title: "Speak with AI Tutor", url: "/assessment", icon: Mic },
     { title: "Fluency Dashboard", url: "/statistics", icon: BarChart3 },
-    { title: "Vocabulary Vault", url: "/vocabulary", icon: BookMarked },
     { title: "Profile", url: "/profile", icon: User },
   ];
 

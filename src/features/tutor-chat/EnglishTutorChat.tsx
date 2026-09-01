@@ -23,6 +23,7 @@ import {
   SendMessageResponse 
 } from "@/lib/api/topic-chat";
 import { fetchScenarioById, Scenario } from "@/lib/api/modules";
+import { getTrack, getChapter } from "@/lib/course-catalog";
 import GeneralTutorChat from "./GeneralTutorChat";
 import FormattedMessage from "@/components/FormattedMessage";
 
@@ -88,58 +89,44 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
           )}
 
           {feedback && !isCorrect && feedback.explanation && (
-            <div className="mt-2.5 pt-2 border-t border-red-200/60 text-xs text-red-800 flex items-start gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
-              <span><strong>Feedback:</strong> {feedback.explanation}</span>
-            </div>
-          )}
-
-          {score !== undefined && score !== null && (
-            <div className={`mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              score >= 80 ? 'bg-green-100 text-green-700' : score >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
-            }`}>
-              Score: {score}%
+            <div className="mt-2 pt-2 border-t border-red-200/60 text-xs font-semibold text-red-800 flex items-center gap-1.5">
+              <span className="shrink-0 font-bold">💡 Tip:</span>
+              <span>{feedback.explanation}</span>
             </div>
           )}
         </div>
 
-        {msg.emoji && (
-          <span className="absolute -bottom-2.5 right-3 text-lg bg-white rounded-full px-1 shadow-xs border border-gray-200">
-            {msg.emoji}
-          </span>
+        {score !== undefined && (
+          <div className="flex items-center justify-end gap-1.5 mt-1 mr-1 text-[11px] font-bold text-gray-500">
+            <span>Accuracy:</span>
+            <span className={score >= 80 ? "text-green-600 font-extrabold" : score >= 50 ? "text-yellow-600 font-extrabold" : "text-red-600 font-extrabold"}>
+              {score}%
+            </span>
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-function AIBubble({ 
-  msg, 
-  onSpeak 
-}: { 
-  msg: TopicChatMessage; 
-  onSpeak?: (text: string) => void;
-}) {
+function AiBubble({ msg, onSpeak }: { msg: TopicChatMessage; onSpeak: (text: string) => void }) {
   return (
-    <div className="flex items-start gap-2.5 mb-4">
-      <div className="w-7 h-7 rounded-full bg-zinc-900 flex items-center justify-center text-white font-bold text-[10px] shrink-0 shadow-xs mt-0.5">
+    <div className="flex justify-start gap-2.5 mb-4 max-w-[85%] sm:max-w-[75%]">
+      <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm mt-0.5">
         C.
       </div>
-      <div className="max-w-[85%] sm:max-w-[75%] space-y-2">
-        <div className="flex items-center gap-2">
-          <div className="p-3.5 rounded-2xl rounded-tl-xs bg-[#f3f4f6] text-[#111827] text-sm leading-relaxed">
-            <FormattedMessage content={msg.message} />
-          </div>
-          {onSpeak && (
-            <button
-              onClick={() => onSpeak(msg.message)}
-              className="p-1.5 text-gray-400 hover:text-black rounded-full hover:bg-gray-100 transition cursor-pointer shrink-0"
-              title="Listen to response"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+      <div className="p-4 rounded-2xl rounded-tl-xs bg-white border border-gray-200 text-gray-900 text-sm leading-relaxed shadow-xs space-y-2">
+        <FormattedMessage content={msg.message} />
+        {msg.message && (
+          <button
+            type="button"
+            onClick={() => onSpeak(msg.message)}
+            className="flex items-center gap-1 text-[11px] font-semibold text-purple-600 hover:text-purple-800 transition cursor-pointer pt-1"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>Listen</span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -171,20 +158,23 @@ function GoalsBar({
   open: boolean; 
   onToggle: () => void 
 }) {
-  const completedCount = goals.filter(g => g.is_completed || g.chat_goal_progress?.[0]?.is_completed).length;
+  if (!goals || goals.length === 0) return null;
+
+  const completedCount = goals.filter((g) => g.is_completed || g.chat_goal_progress?.[0]?.is_completed).length;
 
   return (
-    <div className="bg-[#f4f4f5] border-b border-zinc-200 shrink-0">
+    <div className="shrink-0 bg-white border-b border-gray-200 shadow-2xs">
       <button
         onClick={onToggle}
-        className="w-full px-4 py-2 flex items-center justify-between hover:bg-zinc-200/50 transition cursor-pointer"
+        className="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-gray-50 transition cursor-pointer"
       >
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-black" />
-          <span className="text-xs font-bold text-gray-900">Learning Goals</span>
-          <span className="text-xs font-semibold text-gray-500">{completedCount}/{goals.length}</span>
+          <Trophy className="w-4 h-4 text-amber-500" />
+          <span className="text-xs font-bold text-gray-900">
+            Session Goals ({completedCount}/{goals.length} completed)
+          </span>
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
+        {open ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
       </button>
 
       {open && (
@@ -227,13 +217,17 @@ function GoalsBar({
 export const EnglishTutorChat: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const trackKey = searchParams.get("track");
+  const chapterKey = searchParams.get("chapter");
   const rawScenarioId = searchParams.get("scenario") || searchParams.get("topicId");
 
-  if (!rawScenarioId) {
+  if (!rawScenarioId && !trackKey && !chapterKey) {
     return <GeneralTutorChat />;
   }
 
-  const scenarioIdParam = rawScenarioId;
+  const scenarioIdParam = rawScenarioId || (trackKey && chapterKey ? `${trackKey}_${chapterKey}` : "1");
+  const courseChapter = trackKey && chapterKey ? getChapter(trackKey, chapterKey) : null;
+  const courseTrack = trackKey ? getTrack(trackKey) : null;
 
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -259,7 +253,6 @@ export const EnglishTutorChat: React.FC = () => {
     scrollToBottom();
   }, [messages, sending]);
 
-  // Auto-resize textarea height dynamically
   useEffect(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -268,14 +261,12 @@ export const EnglishTutorChat: React.FC = () => {
     }
   }, [input]);
 
-  // Session timer
   useEffect(() => {
     if (isDone) return;
     const interval = setInterval(() => setElapsed((prev) => prev + 1), 1000);
     return () => clearInterval(interval);
   }, [isDone]);
 
-  // Read aloud TTS helper
   const handleSpeak = (text: string) => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -286,32 +277,53 @@ export const EnglishTutorChat: React.FC = () => {
     }
   };
 
-  // Fetch scenario & initial messages (Agentic AI initiates first message)
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
 
-    Promise.all([
-      fetchScenarioById(scenarioIdParam),
-      fetchEnglishChatMessages(scenarioIdParam).catch(() => null)
-    ]).then(([scData, chatData]) => {
-      if (!isMounted) return;
-      if (scData) setScenario(scData);
+    if (courseChapter) {
+      const chapterGoals: TopicGoal[] = courseChapter.topics.map((t, idx) => ({
+        id: idx + 1,
+        title: t,
+        is_completed: false,
+      }));
 
-      if (chatData) {
-        setMessages(chatData.messages || []);
-        setGoals(chatData.goals || []);
-        setIsDone(chatData.topic?.is_completed || chatData.session_ended || false);
-      }
+      const greeting = `Hello! Welcome to our practice on "${courseChapter.title}". Let's get started: ${courseChapter.topics[0] || "How are you doing today?"}`;
+
+      setGoals(chapterGoals);
+      setMessages([
+        {
+          id: 1,
+          sender: "ai",
+          message: greeting,
+        },
+      ]);
       setLoading(false);
-    });
+      return;
+    }
+
+    if (rawScenarioId) {
+      Promise.all([
+        fetchScenarioById(rawScenarioId),
+        fetchEnglishChatMessages(rawScenarioId).catch(() => null)
+      ]).then(([scData, chatData]) => {
+        if (!isMounted) return;
+        if (scData) setScenario(scData);
+
+        if (chatData) {
+          setMessages(chatData.messages || []);
+          setGoals(chatData.goals || []);
+          setIsDone(chatData.topic?.is_completed || chatData.session_ended || false);
+        }
+        setLoading(false);
+      });
+    }
 
     return () => {
       isMounted = false;
     };
-  }, [scenarioIdParam]);
+  }, [rawScenarioId, trackKey, chapterKey]);
 
-  // Send User Message
   const handleSend = async (textToSend?: string) => {
     const messageText = (textToSend || input).trim();
     if (!messageText || sending) return;
@@ -442,7 +454,7 @@ export const EnglishTutorChat: React.FC = () => {
                   return <UserBubble key={msg.id || index} msg={msg} />;
                 }
                 return (
-                  <AIBubble 
+                  <AiBubble 
                     key={msg.id || index} 
                     msg={msg} 
                     onSpeak={handleSpeak}

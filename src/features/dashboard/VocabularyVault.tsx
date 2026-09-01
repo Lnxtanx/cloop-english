@@ -161,7 +161,7 @@ export const VocabularyVault: React.FC = () => {
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-[#1a0a3c] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
-                  Topic Key Vocabulary ({filteredTopicVocab.length})
+                  Common Vocabulary Errors for Practice ({filteredTopicVocab.length})
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {filteredTopicVocab.map((item) => (
