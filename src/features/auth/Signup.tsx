@@ -173,25 +173,30 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#F0F2F8] flex flex-col font-['Inter',system-ui,sans-serif]">
+    <div className="fixed inset-0 bg-[#0e1612] text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
       {/* Header */}
-      <header className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-[#F0F2F8] z-50">
+      <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[#18261e] bg-[#0a110e]/90 backdrop-blur-md z-50">
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+          className="flex items-center gap-1.5 text-[#8ea096] hover:text-white transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-medium hidden sm:inline">Back to Home</span>
+          <span className="text-sm font-semibold hidden sm:inline">Back to Home</span>
         </button>
 
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-purple-600 flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm shrink-0">
             C.
           </div>
-          <span className="font-bold text-gray-900 text-lg">Cloop English</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-extrabold text-white text-lg tracking-tight">Cloop</span>
+            <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded uppercase tracking-wider">
+              English
+            </span>
+          </div>
         </Link>
 
-        <Link to="/" className="text-sm font-semibold text-black hover:underline">
+        <Link to="/" className="text-xs sm:text-sm font-bold text-[#34d399] hover:underline">
           Log in
         </Link>
       </header>
@@ -207,15 +212,15 @@ export const Signup: React.FC = () => {
               <div
                 className={`max-w-[90%] sm:max-w-[80%] ${
                   msg.sender === "bot"
-                    ? "bg-white text-gray-900 border border-gray-200 shadow-sm rounded-2xl rounded-bl-md px-4 py-3"
-                    : "bg-black text-white rounded-2xl rounded-br-md px-4 py-3 shadow-sm"
+                    ? "bg-[#14201a] text-slate-100 border border-[#1e2f25] shadow-sm rounded-2xl rounded-bl-xs px-4 py-3"
+                    : "bg-[#16271e] text-white border border-[#233d2f] rounded-2xl rounded-br-xs px-4 py-3 shadow-xs"
                 }`}
               >
                 <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                   {msg.text.includes("**") ? (
                     msg.text.split("**").map((part, i) =>
                       i % 2 === 1 ? (
-                        <strong key={i} className="font-bold text-purple-700">{part}</strong>
+                        <strong key={i} className="font-bold text-[#34d399]">{part}</strong>
                       ) : (
                         <span key={i}>{part}</span>
                       )
@@ -229,41 +234,48 @@ export const Signup: React.FC = () => {
           ))}
 
           {isTyping && (
-            <div className="flex items-center gap-1 text-gray-400 pl-2">
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
+            <div className="flex items-center gap-1.5 text-[#62776d] pl-2">
+              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce" />
             </div>
           )}
 
           {hasCompleted && (
             <div className="pt-4 animate-fade-in">
-              <div className="bg-white border border-gray-200 rounded-3xl p-6 text-center shadow-lg">
-                <div className="w-14 h-14 bg-black rounded-full flex items-center justify-center mx-auto mb-4 text-white">
-                  <Check className="w-7 h-7" />
+              <div className="bg-[#14201a] border border-[#1e2f25] rounded-3xl p-6 text-center shadow-xl space-y-4">
+                <div className="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-white shadow-sm">
+                  <Check className="w-7 h-7 stroke-[3]" />
                 </div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                  Your User ID
-                </p>
-                <p className="text-3xl font-black text-gray-900 mb-4 tracking-tight">
-                  {generatedGuestId}
-                </p>
-                <button
-                  onClick={copyToClipboard}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 border border-gray-300 rounded-xl font-semibold text-gray-900 hover:bg-gray-200 transition-colors mb-4 text-sm"
-                >
-                  <Sparkles className="w-4 h-4 text-purple-600" />
-                  Copy ID
-                </button>
-                <p className="text-xs text-gray-500 mb-6">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[#8ea096] uppercase tracking-wider">
+                    Your Registered User ID
+                  </p>
+                  <p className="text-3xl font-black text-[#34d399] tracking-tight">
+                    {generatedGuestId}
+                  </p>
+                </div>
+                <div>
+                  <button
+                    onClick={copyToClipboard}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#16271e] border border-[#233d2f] rounded-xl font-bold text-white hover:bg-[#1d3527] transition-colors text-xs cursor-pointer shadow-xs"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#34d399]" />
+                    <span>Copy ID</span>
+                  </button>
+                </div>
+                <p className="text-xs text-[#8ea096] max-w-sm mx-auto">
                   ⚠️ Save this ID to log in on the landing page next time.
                 </p>
-                <button
-                  onClick={() => navigate("/dashboard")}
-                  className="w-full py-3 bg-black hover:bg-zinc-800 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2"
-                >
-                  Start Practicing Now <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2">
+                  <button
+                    onClick={() => navigate("/dashboard")}
+                    className="w-full py-3.5 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] rounded-xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer"
+                  >
+                    <span>Start Practicing Now</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -274,7 +286,7 @@ export const Signup: React.FC = () => {
 
       {/* Input Options */}
       {!hasCompleted && currentQuestion && (
-        <div className="flex-shrink-0 border-t border-gray-200 bg-white">
+        <div className="shrink-0 border-t border-[#18261e] bg-[#0a110e]">
           <div className="max-w-2xl mx-auto px-4 py-4">
             {currentQuestion.type === "text" && (
               <form onSubmit={handleTextSubmit} className="flex gap-2">
@@ -284,14 +296,14 @@ export const Signup: React.FC = () => {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Type your name..."
-                  className="flex-1 h-12 rounded-xl border border-gray-300 bg-gray-50 px-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black focus:bg-white text-sm font-medium transition"
+                  className="flex-1 h-12 rounded-xl border border-[#1e2f25] bg-[#101914] px-4 text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] text-sm font-medium transition"
                   disabled={isLoading}
                   autoFocus
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !inputValue.trim()}
-                  className="h-12 w-12 rounded-xl bg-black hover:bg-zinc-800 disabled:opacity-50 text-white flex items-center justify-center shrink-0 shadow-sm"
+                  className="h-12 w-12 rounded-xl bg-[#34d399] hover:bg-[#2ecc8f] disabled:opacity-30 text-[#063321] flex items-center justify-center shrink-0 shadow-sm transition active:scale-95 cursor-pointer"
                 >
                   <ArrowRight className="w-5 h-5" />
                 </button>
@@ -305,7 +317,7 @@ export const Signup: React.FC = () => {
                     key={opt.value}
                     type="button"
                     onClick={() => handleOptionSelect(opt)}
-                    className="px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 hover:bg-black hover:text-white transition-all shadow-xs"
+                    className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e] transition-all shadow-xs cursor-pointer"
                     disabled={isLoading}
                   >
                     {opt.label}

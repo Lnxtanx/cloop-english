@@ -219,7 +219,7 @@ export const MyMistakes: React.FC = () => {
             No mistakes tracked yet
           </p>
           <p className="text-xs text-gray-400 max-w-sm text-center">
-            Complete a speaking practice session and Ravi will track your errors
+            Complete a speaking practice session and Cloop will track your errors
             here so you can see what to work on.
           </p>
           <button
@@ -247,7 +247,7 @@ export const MyMistakes: React.FC = () => {
             </span>
           </div>
           <p className="text-sm text-gray-500 font-medium">
-            Everything Ravi heard across your sessions, ranked by what matters
+            Everything Cloop heard across your sessions, ranked by what matters
             most.
           </p>
         </div>

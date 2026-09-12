@@ -41,14 +41,14 @@ function DiffText({ html }: { html: string }) {
       {parts.map((p, i) => {
         if (p.startsWith("<del>")) {
           return (
-            <span key={i} className="line-through text-red-500 font-medium px-0.5">
+            <span key={i} className="line-through text-red-400 font-medium px-1 bg-red-950/40 rounded">
               {p.replace(/<\/?del>/g, "")}
             </span>
           );
         }
         if (p.startsWith("<ins>")) {
           return (
-            <span key={i} className="font-bold text-green-600 bg-green-50 px-1 rounded">
+            <span key={i} className="font-bold text-[#34d399] bg-[#162e20] border border-[#233d2f] px-1 rounded">
               {p.replace(/<\/?ins>/g, "")}
             </span>
           );
@@ -62,7 +62,7 @@ function DiffText({ html }: { html: string }) {
 function UserBubble({ msg }: { msg: TopicChatMessage }) {
   return (
     <div className="flex justify-end mb-4">
-      <div className="max-w-[75%] sm:max-w-[65%] px-4 py-3 rounded-2xl rounded-tr-xs bg-gradient-to-r from-zinc-900 via-zinc-900 to-black text-white text-sm leading-relaxed shadow-sm whitespace-pre-wrap">
+      <div className="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-tr-xs bg-[#16271e] border border-[#233d2f] text-white text-sm leading-relaxed shadow-xs whitespace-pre-wrap">
         {msg.message}
       </div>
     </div>
@@ -76,11 +76,11 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
 
   return (
     <div className="flex justify-end mb-5">
-      <div className="relative max-w-[85%] sm:max-w-[70%]">
+      <div className="relative max-w-[85%] sm:max-w-[75%]">
         <div className={`p-4 rounded-2xl border shadow-xs ${
           isCorrect 
-            ? "bg-green-50 border-green-200 text-gray-900" 
-            : "bg-red-50 border-red-200 text-gray-900"
+            ? "bg-[#0c1f14] border-[#1d3e29] text-emerald-100" 
+            : "bg-[#281515] border-[#522222] text-rose-100"
         }`}>
           {msg.diff_html ? (
             <DiffText html={msg.diff_html} />
@@ -89,17 +89,17 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
           )}
 
           {feedback && !isCorrect && feedback.explanation && (
-            <div className="mt-2 pt-2 border-t border-red-200/60 text-xs font-semibold text-red-800 flex items-center gap-1.5">
-              <span className="shrink-0 font-bold">💡 Tip:</span>
+            <div className="mt-2.5 pt-2.5 border-t border-[#3e1f1f] text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+              <span className="shrink-0 font-bold text-amber-400">💡 Tip:</span>
               <span>{feedback.explanation}</span>
             </div>
           )}
         </div>
 
         {score !== undefined && (
-          <div className="flex items-center justify-end gap-1.5 mt-1 mr-1 text-[11px] font-bold text-gray-500">
+          <div className="flex items-center justify-end gap-1.5 mt-1 mr-1 text-[11px] font-bold text-[#8ea096]">
             <span>Accuracy:</span>
-            <span className={score >= 80 ? "text-green-600 font-extrabold" : score >= 50 ? "text-yellow-600 font-extrabold" : "text-red-600 font-extrabold"}>
+            <span className={score >= 80 ? "text-[#34d399] font-extrabold" : score >= 50 ? "text-amber-400 font-extrabold" : "text-red-400 font-extrabold"}>
               {score}%
             </span>
           </div>
@@ -112,16 +112,16 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
 function AiBubble({ msg, onSpeak }: { msg: TopicChatMessage; onSpeak: (text: string) => void }) {
   return (
     <div className="flex justify-start gap-2.5 mb-4 max-w-[85%] sm:max-w-[75%]">
-      <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm mt-0.5">
+      <div className="w-8 h-8 rounded-xl bg-[#16271e] border border-[#233d2f] text-[#34d399] font-black text-xs flex items-center justify-center shrink-0 shadow-sm mt-0.5">
         C.
       </div>
-      <div className="p-4 rounded-2xl rounded-tl-xs bg-white border border-gray-200 text-gray-900 text-sm leading-relaxed shadow-xs space-y-2">
+      <div className="p-4 rounded-2xl rounded-tl-xs bg-[#14201a] border border-[#1e2f25] text-slate-100 text-sm leading-relaxed shadow-xs space-y-2">
         <FormattedMessage content={msg.message} />
         {msg.message && (
           <button
             type="button"
             onClick={() => onSpeak(msg.message)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-purple-600 hover:text-purple-800 transition cursor-pointer pt-1"
+            className="flex items-center gap-1 text-[11px] font-bold text-[#34d399] hover:text-[#6ee7b7] transition cursor-pointer pt-1"
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>Listen</span>
@@ -135,14 +135,14 @@ function AiBubble({ msg, onSpeak }: { msg: TopicChatMessage; onSpeak: (text: str
 function TypingDots() {
   return (
     <div className="flex items-end gap-2.5 mb-5">
-      <div className="w-7 h-7 rounded-full bg-zinc-900 flex items-center justify-center text-white font-bold text-[10px] shrink-0">
+      <div className="w-8 h-8 rounded-xl bg-[#16271e] border border-[#233d2f] text-[#34d399] font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
         C.
       </div>
-      <div className="bg-white rounded-2xl rounded-tl-xs px-4 py-3 border border-gray-200 shadow-xs">
+      <div className="bg-[#14201a] rounded-2xl rounded-tl-xs px-4 py-3 border border-[#1e2f25] shadow-xs">
         <div className="flex gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.3s]" />
-          <div className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.15s]" />
-          <div className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce" />
+          <div className="w-2 h-2 rounded-full bg-[#34d399] animate-bounce [animation-delay:-0.3s]" />
+          <div className="w-2 h-2 rounded-full bg-[#34d399] animate-bounce [animation-delay:-0.15s]" />
+          <div className="w-2 h-2 rounded-full bg-[#34d399] animate-bounce" />
         </div>
       </div>
     </div>
@@ -163,22 +163,22 @@ function GoalsBar({
   const completedCount = goals.filter((g) => g.is_completed || g.chat_goal_progress?.[0]?.is_completed).length;
 
   return (
-    <div className="shrink-0 bg-white border-b border-gray-200 shadow-2xs">
+    <div className="shrink-0 bg-[#0c1410] border-b border-[#18261e] shadow-xs">
       <button
         onClick={onToggle}
-        className="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-gray-50 transition cursor-pointer"
+        className="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-[#111c16] transition cursor-pointer"
       >
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-amber-500" />
-          <span className="text-xs font-bold text-gray-900">
+          <Trophy className="w-4 h-4 text-amber-400" />
+          <span className="text-xs font-bold text-white">
             Session Goals ({completedCount}/{goals.length} completed)
           </span>
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+        {open ? <ChevronUp className="w-4 h-4 text-[#8ea096]" /> : <ChevronDown className="w-4 h-4 text-[#8ea096]" />}
       </button>
 
       {open && (
-        <div className="px-4 pb-3 flex gap-2.5 overflow-x-auto">
+        <div className="px-4 pb-3 flex gap-2.5 overflow-x-auto no-scrollbar">
           {goals.map((g, idx) => {
             const isDone = g.is_completed || g.chat_goal_progress?.[0]?.is_completed;
             return (
@@ -186,22 +186,22 @@ function GoalsBar({
                 key={g.id || idx}
                 className={`min-w-[130px] p-2.5 rounded-xl border text-xs flex flex-col justify-between transition-all ${
                   isDone 
-                    ? "bg-white border-black text-black shadow-xs font-bold" 
-                    : "bg-gray-50 border-gray-200 text-gray-700"
+                    ? "bg-[#16271e] border-[#34d399]/60 text-white shadow-xs font-bold" 
+                    : "bg-[#101914] border-[#1e2f25] text-[#8ea096]"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5">
                     {isDone ? (
-                      <div className="w-4 h-4 rounded-full bg-black flex items-center justify-center text-white text-[9px] font-bold">
+                      <div className="w-4 h-4 rounded-full bg-[#34d399] flex items-center justify-center text-[#063321] text-[9px] font-bold">
                         ✓
                       </div>
                     ) : (
-                      <div className="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 text-[10px]">
+                      <div className="w-4 h-4 rounded-full border border-[#1e2f25] flex items-center justify-center text-[#62776d] text-[10px]">
                         {idx + 1}
                       </div>
                     )}
-                    <span className="text-[10px] font-bold text-gray-500">GOAL {idx + 1}</span>
+                    <span className="text-[10px] font-bold text-[#62776d]">GOAL {idx + 1}</span>
                   </div>
                 </div>
                 <p className="text-[11px] font-bold line-clamp-2 leading-tight">{g.title}</p>
@@ -391,15 +391,15 @@ export const EnglishTutorChat: React.FC = () => {
   const topicTitle = scenario?.title || "English Conversational Practice";
 
   return (
-    <DashboardLayout title={topicTitle} mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden">
-      <div className="flex-1 flex flex-col min-h-0 bg-[#F0F2F8]">
-        {/* Purple Sub-header Bar (Matching cloop-website Image 1) */}
-        <div className="shrink-0 flex items-center justify-between px-4 py-2.5 bg-purple-50/90 border-b border-purple-200">
+    <DashboardLayout title={topicTitle} hideBottomNav={true} mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden bg-[#0e1612]">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#0e1612] text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+        {/* Dark Sub-header Bar */}
+        <div className="shrink-0 flex items-center justify-between px-4 py-2.5 bg-[#0a110e] border-b border-[#18261e]">
           <div className="min-w-0 flex items-center gap-2 overflow-hidden">
-            <span className="text-sm font-bold text-purple-900 truncate">
+            <span className="text-sm font-bold text-white truncate">
               {topicTitle}
             </span>
-            <span className="hidden sm:inline text-xs text-purple-600 truncate font-semibold">
+            <span className="hidden sm:inline text-xs text-[#8ea096] truncate font-semibold">
               • English → Practical Speaking
             </span>
           </div>
@@ -411,8 +411,8 @@ export const EnglishTutorChat: React.FC = () => {
               onClick={() => setIsVoiceEnabled((prev) => !prev)}
               className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                 isVoiceEnabled 
-                  ? "bg-purple-600 text-white shadow-xs hover:bg-purple-700" 
-                  : "bg-purple-100 text-purple-700 hover:bg-purple-200"
+                  ? "bg-[#34d399] text-[#063321] shadow-xs hover:bg-[#2ecc8f]" 
+                  : "bg-[#14201a] text-[#8ea096] border border-[#1e2f25] hover:text-white"
               }`}
             >
               {isVoiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -420,8 +420,8 @@ export const EnglishTutorChat: React.FC = () => {
             </button>
 
             {/* Timer Pill */}
-            <div className="flex items-center gap-1.5 bg-purple-100 px-3 py-1 rounded-full text-xs font-bold text-purple-700 tabular-nums">
-              <Clock className="w-3.5 h-3.5 text-purple-600" />
+            <div className="flex items-center gap-1.5 bg-[#14201a] border border-[#1e2f25] px-3 py-1 rounded-full text-xs font-bold text-slate-200 tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-[#34d399]" />
               <span>{fmtTime(elapsed)}</span>
             </div>
           </div>
@@ -433,16 +433,16 @@ export const EnglishTutorChat: React.FC = () => {
         )}
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 bg-[#F0F2F8]">
+        <div className="flex-1 overflow-y-auto px-4 py-6 bg-[#0e1612]">
           <div className="max-w-3xl mx-auto space-y-4">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-20 space-y-3 text-gray-400">
-                <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
-                <p className="text-xs font-semibold">Connecting to AI Tutor...</p>
+              <div className="flex flex-col items-center justify-center py-20 space-y-3 text-[#8ea096]">
+                <Loader2 className="w-6 h-6 animate-spin text-[#34d399]" />
+                <p className="text-xs font-semibold">Connecting to Cloop...</p>
               </div>
             ) : messages.length === 0 ? (
-              <div className="flex justify-center items-center py-20 text-gray-400 text-sm">
-                <Loader2 className="w-5 h-5 animate-spin text-purple-600 mr-2" />
+              <div className="flex justify-center items-center py-20 text-[#8ea096] text-sm">
+                <Loader2 className="w-5 h-5 animate-spin text-[#34d399] mr-2" />
                 Initializing scenario...
               </div>
             ) : (
@@ -470,16 +470,16 @@ export const EnglishTutorChat: React.FC = () => {
         </div>
 
         {/* Input Bar (Auto-expanding Multiline Support) */}
-        <div className="shrink-0 border-t border-gray-200 bg-white p-4">
+        <div className="shrink-0 border-t border-[#18261e] bg-[#0a110e] p-2 sm:p-4">
           <div className="max-w-3xl mx-auto">
             {isDone ? (
-              <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-center space-y-3">
-                <p className="text-sm font-bold text-purple-900">
+              <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-4 text-center space-y-3">
+                <p className="text-sm font-bold text-white">
                   🎉 Congratulations! You have completed all scenario fluency goals.
                 </p>
                 <button
                   onClick={() => navigate(-1)}
-                  className="px-6 py-2.5 bg-black hover:bg-zinc-800 text-white font-bold text-xs rounded-xl shadow-sm transition"
+                  className="px-6 py-2.5 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
                 >
                   ← Back to Topics
                 </button>
@@ -490,7 +490,7 @@ export const EnglishTutorChat: React.FC = () => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="flex items-end gap-2"
+                className="flex items-end gap-1.5 sm:gap-2"
               >
                 <textarea
                   ref={textareaRef}
@@ -503,9 +503,9 @@ export const EnglishTutorChat: React.FC = () => {
                       handleSend();
                     }
                   }}
-                  placeholder="Type your answer... (Press Enter to send, Shift+Enter for new line)"
+                  placeholder="Type your answer..."
                   disabled={sending || loading}
-                  className="flex-1 min-h-[48px] max-h-[160px] resize-none overflow-y-auto rounded-xl border border-gray-200 bg-[#f8fafc] px-4 py-3 text-gray-900 text-sm font-medium placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:bg-white transition leading-relaxed"
+                  className="flex-1 min-h-[44px] sm:min-h-[48px] max-h-[160px] resize-none overflow-y-auto rounded-xl sm:rounded-2xl border border-[#1e2f25] bg-[#101914] px-3 sm:px-4 py-2.5 sm:py-3 text-white text-xs sm:text-sm font-medium placeholder-[#62776d] focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition leading-relaxed"
                   autoFocus
                 />
 
@@ -527,29 +527,19 @@ export const EnglishTutorChat: React.FC = () => {
                     }
                   }}
                   disabled={sending}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer mb-1 ${
-                    isListening ? "bg-red-500 text-white animate-pulse" : "bg-gray-100 hover:bg-gray-200 text-gray-600"
+                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer mb-0.5 border border-[#1e2f25] ${
+                    isListening ? "bg-red-500 text-white animate-pulse" : "bg-[#14201a] hover:bg-[#18261f] text-[#8ea096] hover:text-white"
                   }`}
                   title="Speech Input"
                 >
                   {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                 </button>
 
-                {/* Close/Leave button */}
-                <button
-                  type="button"
-                  onClick={() => navigate(-1)}
-                  className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center shrink-0 transition cursor-pointer mb-1"
-                  title="Leave chat"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-
-                {/* Purple Circular Send Button */}
+                {/* Mint Circular Send Button */}
                 <button
                   type="submit"
                   disabled={sending || !input.trim()}
-                  className="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white flex items-center justify-center shrink-0 shadow-md transition cursor-pointer mb-1"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#34d399] hover:bg-[#2ecc8f] disabled:opacity-30 text-[#063321] flex items-center justify-center shrink-0 shadow-md transition cursor-pointer mb-0.5"
                 >
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 </button>

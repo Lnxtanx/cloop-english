@@ -77,58 +77,57 @@ export const Index: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F2F8] font-[#1a0a3c]">
+    <div className="min-h-screen bg-[#0e1612] text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
       {/* Top sticky tagline bar */}
-      <div className="w-full bg-[#F0F2F8] py-2 px-4 text-center text-[11px] sm:text-xs text-gray-500 tracking-wide border-b border-gray-200">
+      <div className="w-full bg-[#0a110e] py-2 px-4 text-center text-[10px] sm:text-xs text-[#768a7f] tracking-wide border-b border-[#18261e]">
         <span>Conversations • Real-Time Grammar Correction • Scenario Practice • Fluency Analytics</span>
       </div>
 
       {/* NAVBAR */}
-      <header className="flex items-center justify-between px-4 md:px-10 py-3 md:py-4 bg-[#F0F2F8]">
+      <header className="flex items-center justify-between px-4 md:px-10 py-3 md:py-4 bg-[#0a110e]/90 backdrop-blur-md border-b border-[#18261e]">
         {/* Logo */}
         <div
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex items-center gap-2.5 cursor-pointer"
           onClick={() => navigate("/")}
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center text-white font-bold text-xl shadow-sm shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0">
             C.
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-[#1a0a3c] font-bold text-xl md:text-2xl tracking-tight">Cloop</span>
-            <span className="text-xs font-bold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-md uppercase tracking-wider">
+            <span className="text-white font-black text-xl md:text-2xl tracking-tight">Cloop</span>
+            <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-2 py-0.5 rounded uppercase tracking-wider">
               English
             </span>
           </div>
         </div>
 
         {/* Beta pill */}
-        <div className="flex items-center gap-1.5 md:gap-2 bg-white border border-zinc-300 text-black rounded-full px-3 md:px-4 py-1 md:py-1.5 text-xs md:text-sm font-medium shadow-sm whitespace-nowrap">
-          <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4 text-black" />
+        <div className="flex items-center gap-1.5 md:gap-2 bg-[#16241c] border border-[#22362a] text-[#34d399] rounded-full px-3 md:px-4 py-1 text-xs md:text-sm font-bold shadow-xs whitespace-nowrap">
+          <Sparkles className="w-3.5 h-3.5 text-[#34d399]" />
           <span>Beta – Free</span>
         </div>
       </header>
 
       {/* HERO */}
-      <main className="flex flex-col items-center px-4 md:px-5 pt-4 md:pt-6 pb-6 md:pb-10">
+      <main className="flex flex-col items-center px-4 md:px-5 pt-6 md:pt-10 pb-10 md:pb-16">
         {/* Headline */}
-        <div className="text-center max-w-xl mb-4 md:mb-6">
-          <h1 className="text-[1.75rem] md:text-[2.5rem] font-extrabold text-[#1a0a3c] leading-tight tracking-tight">
+        <div className="text-center max-w-2xl mb-6 md:mb-8 space-y-3">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight tracking-tight">
             Practice English Fluency<br />
-            with{" "}
-            <span className="text-black underline underline-offset-4 decoration-zinc-400">AI Tutor</span>
+            with <span className="text-[#34d399]">AI Spoken Coach</span>
           </h1>
-          <p className="mt-2 md:mt-3 text-gray-500 text-sm md:text-base font-medium">
-            For Business Professionals, Job Seekers, and Students
+          <p className="text-xs sm:text-base text-[#8ea096] font-medium max-w-lg mx-auto leading-relaxed">
+            Personalized speaking sessions, live error corrections, and job interview preparation tailored for ambitious professionals.
           </p>
 
           {/* Fluency Track Pills */}
-          <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 max-w-lg mx-auto">
+          <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 pt-2 max-w-lg mx-auto">
             {fluencyTracks.map((track, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-white border border-zinc-200 text-zinc-900 rounded-full text-[11px] sm:text-xs font-medium shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#14201a] border border-[#1e2f25] text-slate-200 rounded-full text-xs font-semibold shadow-xs"
               >
-                <GraduationCap className="w-3 h-3 sm:w-4 sm:h-4" />
+                <GraduationCap className="w-3.5 h-3.5 text-[#34d399]" />
                 {track.label}
               </span>
             ))}
@@ -136,28 +135,22 @@ export const Index: React.FC = () => {
         </div>
 
         {/* Feature Badges */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full max-w-3xl mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full max-w-3xl mb-8">
           {features.map((f, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl md:rounded-2xl p-3 md:p-4 flex flex-col gap-1.5 md:gap-2 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+              className="bg-[#14201a] rounded-2xl p-4 flex flex-col gap-2 shadow-sm border border-[#1e2f25] hover:border-[#2b4234] transition-all"
             >
-              <div className={`w-8 h-8 md:w-9 md:h-9 ${f.iconBg} rounded-lg md:rounded-xl flex items-center justify-center shrink-0`}>
+              <div className="w-9 h-9 rounded-xl bg-[#16271e] border border-[#233d2f] text-[#34d399] flex items-center justify-center shrink-0">
                 {f.icon}
               </div>
-              <p className="text-[#1a0a3c] font-semibold text-xs md:text-sm leading-snug">{f.title}</p>
-              <p className="text-gray-400 text-[11px] md:text-xs leading-relaxed hidden md:block">{f.desc}</p>
-              <div className="flex flex-wrap gap-0.5 sm:gap-1 mt-auto">
+              <p className="text-white font-bold text-sm leading-snug">{f.title}</p>
+              <p className="text-[#8ea096] text-xs leading-relaxed hidden sm:block">{f.desc}</p>
+              <div className="flex flex-wrap gap-1 mt-auto pt-1">
                 {f.tags.map((tag, j) => (
                   <span
                     key={j}
-                    className={`text-[9px] sm:text-[10px] md:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-medium ${
-                      f.iconBg === "bg-zinc-100"
-                        ? "bg-zinc-100 text-zinc-900"
-                        : f.iconBg === "bg-[#E9FBF0]"
-                        ? "bg-green-50 text-green-600"
-                        : "bg-amber-50 text-amber-600"
-                    }`}
+                    className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#101914] text-[#768a7f] border border-[#1e2f25]"
                   >
                     {tag}
                   </span>
@@ -167,55 +160,51 @@ export const Index: React.FC = () => {
           ))}
         </div>
 
-        {/* LOGIN CARD */}
-        <div className="w-full max-w-md bg-white rounded-2xl md:rounded-3xl shadow-lg border border-gray-100 px-5 md:px-8 py-6 md:py-8">
+        {/* LOGIN & SIGNUP CARD */}
+        <div className="w-full max-w-md bg-[#14201a] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#1e2f25] px-5 sm:px-8 py-6 sm:py-8 space-y-6">
           {/* Sign Up Section for New Users */}
-          <div className="text-center mb-5">
-            <h2 className="text-base md:text-lg font-bold text-[#1a0a3c]">New to Cloop English?</h2>
+          <div className="text-center space-y-2">
+            <h2 className="text-base sm:text-lg font-black text-white">New to Cloop English?</h2>
+            <p className="text-xs text-[#8ea096]">Create your learner profile in 1 minute</p>
             <button
               type="button"
               onClick={() => navigate("/signup")}
-              className="mt-3 w-full py-3 md:py-3.5 bg-black hover:bg-zinc-800 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
+              className="w-full py-3 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold rounded-xl text-sm transition-all duration-200 shadow-md active:scale-95 cursor-pointer mt-1"
             >
-              Sign Up
+              Start Learning Free
             </button>
           </div>
 
           {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
-            <div className="flex-1 h-px bg-gray-200" />
-            <span className="text-xs text-gray-400">or already have an account?</span>
-            <div className="flex-1 h-px bg-gray-200" />
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-[#1e2f25]" />
+            <span className="text-[11px] text-[#62776d] uppercase font-bold tracking-wider">or sign in</span>
+            <div className="flex-1 h-px bg-[#1e2f25]" />
           </div>
 
           {/* Sign In Section */}
-          <form onSubmit={handleLogin} className="flex flex-col gap-4 md:gap-5">
-            <div className="text-center mb-2">
-              <h3 className="text-base font-bold text-[#1a0a3c]">Sign In</h3>
-              <p className="text-gray-400 text-xs mt-1">Enter your Guest ID or email to continue learning.</p>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs md:text-sm font-medium text-gray-700">
-                Guest ID / Registered Email
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#8ea096] block">
+                User ID / Registered Email
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#62776d]" />
                 <input
                   id="guest-id"
                   type="text"
                   value={guestId}
                   onChange={(e) => setGuestId(e.target.value)}
-                  placeholder="Enter email or phone number"
-                  className="w-full pl-9 md:pl-10 pr-4 py-2.5 md:py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-black transition"
+                  placeholder="e.g. GUEST-12345 or your email"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#1e2f25] bg-[#101914] text-sm text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition font-medium"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-100 text-red-600 text-xs md:text-sm p-3 rounded-xl flex items-center gap-2">
+              <div className="bg-red-950/40 border border-red-800/60 text-red-400 text-xs p-3 rounded-xl flex items-center gap-2 font-medium">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                {error}
+                <span>{error}</span>
               </div>
             )}
 
@@ -223,32 +212,29 @@ export const Index: React.FC = () => {
               id="login-btn"
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 md:py-3.5 bg-black hover:bg-zinc-800 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] disabled:opacity-70"
+              className="w-full py-3 bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold rounded-xl text-sm transition-all duration-200 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {isLoading ? "Redirecting…" : "Continue Learning"}
             </button>
           </form>
         </div>
 
-        {/* VISIT STRIP */}
-        <div className="mt-6 md:mt-10 flex flex-col items-center gap-2 md:gap-3">
-          <div className="w-9 h-9 md:w-10 md:h-10 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100">
-            <Globe className="w-4 h-4 md:w-5 md:h-5 text-black" />
-          </div>
-          <p className="text-gray-500 text-xs md:text-sm">
-            Visit website:{" "}
+        {/* FOOTER STRIP */}
+        <div className="mt-8 sm:mt-12 flex flex-col items-center gap-2 text-center">
+          <p className="text-[#8ea096] text-xs">
+            Official platform:{" "}
             <a
               href="https://english.cloopapp.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-black font-semibold hover:underline"
+              className="text-[#34d399] font-bold hover:underline"
             >
               english.cloopapp.com
             </a>
           </p>
-          <p className="flex items-center gap-1.5 text-gray-400 text-xs">
-            <ShieldCheck className="w-3 h-3 md:w-3.5 md:h-3.5" />
-            Your data is safe with us. Privacy by design.
+          <p className="flex items-center gap-1.5 text-[#62776d] text-[11px]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#34d399]" />
+            Your practice data is safe with us. Privacy by design.
           </p>
         </div>
       </main>

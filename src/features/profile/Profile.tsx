@@ -6,9 +6,11 @@ import { toast } from "sonner";
 
 export const Profile: React.FC = () => {
   const user = getCurrentUser();
-  const [name, setName] = useState(user?.name || "English Learner");
+  const [name, setName] = useState(user?.name || "vivek");
   const [email] = useState(user?.email || "learner@cloopapp.com");
-  const [targetGoal, setTargetGoal] = useState(user?.targetGoal || "Business & Professional English");
+  const [targetGoal, setTargetGoal] = useState(
+    user?.targetGoal || "Business & Professional English"
+  );
   const [fluencyLevel, setFluencyLevel] = useState("B2 Upper Intermediate");
 
   const handleSave = (e: React.FormEvent) => {
@@ -18,69 +20,117 @@ export const Profile: React.FC = () => {
     toast.success("Profile preferences saved!");
   };
 
+  const firstName = name ? name.split(" ")[0] : "vivek";
+
   return (
-    <DashboardLayout
-      title="Profile & Fluency Goals"
-      subtitle="Manage your personal preferences, target fluency level, and learning settings"
-    >
-      <div className="max-w-3xl mx-auto bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center gap-4 border-b border-gray-100 pb-6">
-          <div className="w-16 h-16 rounded-2xl bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center text-2xl font-bold">
-            {name.charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <h3 className="text-xl font-bold text-[#1a0a3c]">{name}</h3>
-            <p className="text-xs text-gray-500">{email}</p>
+    <DashboardLayout title="Profile & Fluency Goals">
+      <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6 pb-16 sm:pb-24 text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+        
+        {/* Header */}
+        <div className="pt-1 space-y-1 sm:space-y-1.5">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            <span>Hi {firstName}</span>
+            <span className="inline-block animate-wave origin-[70%_70%]">👋</span>
+          </h1>
+          <p className="text-xs sm:text-base text-[#8ea096] font-medium leading-relaxed">
+            Manage your personal preferences, target fluency level, and learning settings
+          </p>
+          <div className="pt-0.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#16241c] text-[#7d9387] border border-[#22362a] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#526b5d]" />
+              LEARNER PROFILE
+            </span>
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-5">
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Full Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-black focus:bg-white"
-            />
+        {/* Profile Card */}
+        <div className="bg-[#14201a] border border-[#1e2f25] p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-sm space-y-5 sm:space-y-6">
+          {/* User Avatar Info */}
+          <div className="flex items-center gap-3.5 sm:gap-4 border-b border-[#1e2f25] pb-5 sm:pb-6">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#16271e] border border-[#233d2f] text-[#34d399] flex items-center justify-center text-xl sm:text-2xl font-black shrink-0">
+              {name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-white truncate">{name}</h3>
+              <p className="text-xs text-[#8ea096] truncate mt-0.5">{email}</p>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Primary Target Goal</label>
-            <select
-              value={targetGoal}
-              onChange={(e) => setTargetGoal(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-black focus:bg-white"
-            >
-              <option value="Business & Professional English">Business & Professional English</option>
-              <option value="Everyday Social Conversations">Everyday Social Conversations</option>
-              <option value="Job Interview Preparation">Job Interview Preparation</option>
-              <option value="IELTS / TOEFL Speaking Prep">IELTS / TOEFL Speaking Prep</option>
-            </select>
-          </div>
+          <form onSubmit={handleSave} className="space-y-5">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all"
+              />
+            </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Current English Level Target</label>
-            <select
-              value={fluencyLevel}
-              onChange={(e) => setFluencyLevel(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-black focus:bg-white"
-            >
-              <option value="A2 Elementary">A2 Elementary</option>
-              <option value="B1 Intermediate">B1 Intermediate</option>
-              <option value="B2 Upper Intermediate">B2 Upper Intermediate</option>
-              <option value="C1 Advanced Fluency">C1 Advanced Fluency</option>
-            </select>
-          </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
+                Primary Target Goal
+              </label>
+              <select
+                value={targetGoal}
+                onChange={(e) => setTargetGoal(e.target.value)}
+                className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all cursor-pointer"
+              >
+                <option value="Business & Professional English" className="bg-[#101914] text-white">
+                  Business & Professional English
+                </option>
+                <option value="Everyday Social Conversations" className="bg-[#101914] text-white">
+                  Everyday Social Conversations
+                </option>
+                <option value="Job Interview Preparation" className="bg-[#101914] text-white">
+                  Job Interview Preparation
+                </option>
+                <option value="IELTS / TOEFL Speaking Prep" className="bg-[#101914] text-white">
+                  IELTS / TOEFL Speaking Prep
+                </option>
+              </select>
+            </div>
 
-          <button
-            type="submit"
-            className="px-6 py-3 bg-black hover:bg-zinc-800 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" /> Save Profile Preferences
-          </button>
-        </form>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
+                Current English Level Target
+              </label>
+              <select
+                value={fluencyLevel}
+                onChange={(e) => setFluencyLevel(e.target.value)}
+                className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all cursor-pointer"
+              >
+                <option value="A2 Elementary" className="bg-[#101914] text-white">
+                  A2 Elementary
+                </option>
+                <option value="B1 Intermediate" className="bg-[#101914] text-white">
+                  B1 Intermediate
+                </option>
+                <option value="B2 Upper Intermediate" className="bg-[#101914] text-white">
+                  B2 Upper Intermediate
+                </option>
+                <option value="C1 Advanced Fluency" className="bg-[#101914] text-white">
+                  C1 Advanced Fluency
+                </option>
+              </select>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="px-6 py-3 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold rounded-full text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              >
+                <Save className="w-4 h-4" /> Save Profile Preferences
+              </button>
+            </div>
+          </form>
+        </div>
+
       </div>
     </DashboardLayout>
   );
 };
+
+export default Profile;

@@ -11,6 +11,7 @@ import { SubjectChapters } from "./features/chapters/SubjectChapters";
 import { EnglishTutorChat } from "./features/tutor-chat/EnglishTutorChat";
 import { FluencyDashboard } from "./features/dashboard/FluencyDashboard";
 import { Profile } from "./features/profile/Profile";
+import { Notifications } from "./features/notifications/Notifications";
 import { NotFound } from "./features/common/NotFound";
 import { VoiceTracksView } from "./features/assessment/VoiceTracksView";
 import { TrackChapters } from "./features/practice/TrackChapters";
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
           <Route path="/fluency-dashboard" element={<ProtectedRoute><FluencyDashboard /></ProtectedRoute>} />
           <Route path="/mistakes" element={<ProtectedRoute><FluencyDashboard /></ProtectedRoute>} />
           <Route path="/statistics" element={<Navigate to="/fluency-dashboard" replace />} />
+          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
           {/* Voice Practice & Speaking Assessment Routes */}

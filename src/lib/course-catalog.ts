@@ -329,7 +329,7 @@ export const TRACKS: TrackDef[] = [
   {
     key: "free_practice",
     name: "Practice Anything You Want",
-    subtitle: "Tell Ravi what you want to practise — anything goes",
+    subtitle: "Tell Cloop what you want to practise — anything goes",
     icon: "Sparkles",
     color: "#7C3AED", // Violet
     chapters: [
@@ -339,7 +339,7 @@ export const TRACKS: TrackDef[] = [
         level: "Any",
         estimatedMinutes: 10,
         topics: [
-          "Tell Ravi what you want to practise",
+          "Tell Cloop what you want to practise",
           "Any topic, any situation",
           "Speak or describe what you need help with",
         ],

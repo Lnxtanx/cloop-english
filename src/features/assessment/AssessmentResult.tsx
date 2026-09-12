@@ -105,10 +105,10 @@ export const AssessmentResult: React.FC = () => {
   // Loading
   if (loading) {
     return (
-      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
-        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white">
-          <Loader2 className="w-8 h-8 animate-spin text-white mb-3" />
-          <p className="text-sm font-extrabold tracking-wide">Loading your score report...</p>
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto bg-[#0e1612]">
+        <div className="min-h-full w-full bg-[#0e1612] flex flex-col items-center justify-center p-6 text-white font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+          <Loader2 className="w-8 h-8 animate-spin text-[#34d399] mb-3" />
+          <p className="text-sm font-extrabold tracking-wide text-white">Loading your score report...</p>
         </div>
       </DashboardLayout>
     );
@@ -117,13 +117,13 @@ export const AssessmentResult: React.FC = () => {
   // Error
   if (error || !data) {
     return (
-      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
-        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
-          <AlertCircle className="w-12 h-12 text-black" />
-          <p className="text-lg font-black">{error || "Result not found"}</p>
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto bg-[#0e1612]">
+        <div className="min-h-full w-full bg-[#0e1612] flex flex-col items-center justify-center p-6 text-white space-y-4 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+          <AlertCircle className="w-12 h-12 text-red-400" />
+          <p className="text-lg font-black text-white">{error || "Result not found"}</p>
           <button
             onClick={() => navigate("/assessment")}
-            className="px-6 py-3 bg-black text-white font-extrabold text-sm rounded-2xl shadow-xl hover:bg-zinc-900 cursor-pointer"
+            className="px-6 py-3 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold text-sm rounded-2xl shadow-xl transition cursor-pointer"
           >
             ← Back to Assessment
           </button>
@@ -135,13 +135,13 @@ export const AssessmentResult: React.FC = () => {
   // Processing
   if (data.session.assessment_status === "PROCESSING") {
     return (
-      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
-        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
-          <div className="w-16 h-16 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center shadow-2xl animate-spin">
-            <Loader2 className="w-8 h-8 text-white" />
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto bg-[#0e1612]">
+        <div className="min-h-full w-full bg-[#0e1612] flex flex-col items-center justify-center p-6 text-white space-y-4 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+          <div className="w-16 h-16 rounded-full bg-[#16271e] border border-[#233d2f] flex items-center justify-center shadow-2xl animate-spin">
+            <Loader2 className="w-8 h-8 text-[#34d399]" />
           </div>
-          <h2 className="text-2xl font-black">Analyzing your speaking metrics...</h2>
-          <p className="text-sm text-white/80 font-medium">This usually completes within 15–30 seconds</p>
+          <h2 className="text-2xl font-black text-white">Analyzing your speaking metrics...</h2>
+          <p className="text-sm text-[#8ea096] font-medium">This usually completes within 15–30 seconds</p>
         </div>
       </DashboardLayout>
     );
@@ -150,16 +150,16 @@ export const AssessmentResult: React.FC = () => {
   // Failed
   if (data.session.assessment_status === "FAILED") {
     return (
-      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
-        <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] flex flex-col items-center justify-center p-6 text-white space-y-4">
-          <AlertCircle className="w-12 h-12 text-black" />
-          <h2 className="text-2xl font-black">Assessment Failed</h2>
-          <p className="text-sm text-white/80 max-w-sm text-center">
+      <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto bg-[#0e1612]">
+        <div className="min-h-full w-full bg-[#0e1612] flex flex-col items-center justify-center p-6 text-white space-y-4 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+          <AlertCircle className="w-12 h-12 text-red-400" />
+          <h2 className="text-2xl font-black text-white">Assessment Failed</h2>
+          <p className="text-sm text-[#8ea096] max-w-sm text-center">
             We couldn't process this session due to limited recorded audio data.
           </p>
           <button
             onClick={() => navigate("/assessment")}
-            className="px-6 py-3 bg-black text-white font-extrabold text-sm rounded-2xl shadow-xl hover:bg-zinc-900 cursor-pointer"
+            className="px-6 py-3 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold text-sm rounded-2xl shadow-xl transition cursor-pointer"
           >
             Start Fresh Assessment
           </button>
@@ -194,36 +194,36 @@ export const AssessmentResult: React.FC = () => {
   });
 
   return (
-    <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto">
-      <div className="min-h-full w-full bg-[#FF5722] bg-[radial-gradient(rgba(0,0,0,0.18)_1.5px,transparent_1.5px)] bg-[size:22px_22px] p-6 sm:p-10 text-white font-['Inter',sans-serif]">
+    <DashboardLayout title="Assessment Result" mainClassName="flex-1 p-0 overflow-y-auto bg-[#0e1612]">
+      <div className="min-h-full w-full bg-[#0e1612] p-6 sm:p-10 text-white font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
         <div className="max-w-4xl mx-auto space-y-8 pb-12">
           
           {/* Back Nav Bar */}
           <div className="flex items-center justify-between">
             <button
               onClick={() => navigate("/assessment")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/30 backdrop-blur-md border border-white/20 text-xs font-extrabold hover:bg-black/50 transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#14201a] border border-[#1e2f25] text-xs font-extrabold text-[#8ea096] hover:text-white transition cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Assessment</span>
             </button>
 
-            <span className="text-xs font-bold text-white/80 bg-black/20 px-3 py-1.5 rounded-full border border-white/10">
+            <span className="text-xs font-bold text-[#8ea096] bg-[#14201a] px-3 py-1.5 rounded-full border border-[#1e2f25]">
               Session #{data.session.id} · {formatTime(data.session.duration_seconds || 0)}
             </span>
           </div>
 
           {/* Hero Score Banner */}
-          <div className="bg-black/35 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="bg-[#14201a] rounded-3xl p-8 border border-[#1e2f25] shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center sm:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-orange-200 text-xs font-bold uppercase tracking-wider">
-                <Trophy className="w-3.5 h-3.5 text-amber-300" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16271e] text-[#34d399] border border-[#233d2f] text-xs font-bold uppercase tracking-wider">
+                <Trophy className="w-3.5 h-3.5 text-amber-400" />
                 <span>Verified AI Assessment</span>
               </div>
               <h1 className="text-4xl sm:text-5xl font-black text-white">
-                {Math.round(overallScore)} <span className="text-2xl text-white/60 font-semibold">/ 100</span>
+                {Math.round(overallScore)} <span className="text-2xl text-[#62776d] font-semibold">/ 100</span>
               </h1>
-              <p className="text-lg font-bold text-orange-200">
+              <p className="text-lg font-bold text-[#34d399]">
                 {getScoreLabel(overallScore)}
               </p>
             </div>
@@ -231,13 +231,13 @@ export const AssessmentResult: React.FC = () => {
             {/* Circular Gauge */}
             <div className="relative w-28 h-28 shrink-0">
               <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="3" />
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#1e2f25" strokeWidth="3" />
                 <circle
                   cx="18"
                   cy="18"
                   r="15.5"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#34d399"
                   strokeWidth="3.2"
                   strokeDasharray={`${(overallScore / 100) * 97.4} 97.4`}
                   strokeLinecap="round"
