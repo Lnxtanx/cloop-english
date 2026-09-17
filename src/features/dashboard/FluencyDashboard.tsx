@@ -88,7 +88,7 @@ const DEFAULT_DASHBOARD_DATA: FluencyDashboardModel = {
     tag: "FOCUS ON THIS NOW",
     title: "Speaking in full sentences",
     description:
-      "Forming complete, clear sentences is the foundation of fluent spoken English. Start today's practice with Ravi.",
+      "Forming complete, clear sentences is the foundation of fluent spoken English. Start today's practice with Cloop.",
     ctaText: "Start today's practice →",
     ctaUrl: "/chapters",
   },
@@ -425,7 +425,7 @@ export const FluencyDashboard: React.FC = () => {
             </div>
           ) : (
             <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-5 text-center text-xs sm:text-sm text-[#8ea096]">
-              🌟 Complete your first speaking session with Ravi to reveal your natural conversation strengths!
+              🌟 Complete your first speaking session with Cloop to reveal your natural conversation strengths!
             </div>
           )}
         </div>
