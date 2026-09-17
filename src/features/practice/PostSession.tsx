@@ -11,9 +11,7 @@ import {
   RotateCcw,
   ArrowRight,
   Volume2,
-  AlertCircle,
   Clock,
-  MessageCircle,
 } from 'lucide-react'
 import { getVoiceSessionResult, type PostSessionResult, type VoiceSession } from '@/lib/api/voice-sessions'
 import { getTrack, getChapter } from '@/lib/course-catalog'
@@ -37,10 +35,21 @@ export const PostSession: React.FC = () => {
   const [openSoundsOff, setOpenSoundsOff] = useState(false)
   const [openSmallThings, setOpenSmallThings] = useState(false)
 
+  // Audio pronunciation preview via SpeechSynthesis
+  const speakText = (text: string) => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.rate = 0.88
+      utterance.lang = 'en-US'
+      window.speechSynthesis.speak(utterance)
+    }
+  }
+
   useEffect(() => {
     if (!sessionId) return
 
-    const sid = parseInt(sessionId)
+    const sid = parseInt(sessionId, 10)
     getVoiceSessionResult(sid)
       .then((res) => {
         setData(res)
@@ -82,10 +91,11 @@ export const PostSession: React.FC = () => {
 
   const { result, session } = data
   const minutes = Math.max(1, Math.round((result.durationSeconds || session.duration_seconds || 0) / 60))
+
   const fixFirst = result.tiers?.fixFirst || []
   const soundsOff = result.tiers?.soundsOff || []
   const smallThings = result.tiers?.smallThings || []
-  const totalErrors = result.tiers?.totalCount || 0
+  const totalErrors = result.tiers?.totalCount || (fixFirst.length + soundsOff.length + smallThings.length)
 
   return (
     <DashboardLayout title="Session Summary" mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#0e1612]">
@@ -99,7 +109,7 @@ export const PostSession: React.FC = () => {
           <ArrowLeft className="w-4 h-4" /> Back to {track?.name || 'Chapters'}
         </button>
 
-        {/* 1. Spoken Summary Box (Design Doc Part 5.1 & 5.3) */}
+        {/* 1. Spoken Summary Box */}
         <div className="bg-[#14201a] rounded-3xl p-6 sm:p-8 border border-[#1e2f25] shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16271e] text-[#34d399] border border-[#233d2f] text-xs font-bold">
@@ -149,7 +159,7 @@ export const PostSession: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Three-Tier Ranked Error List (Design Doc Part 5A) */}
+        {/* 2. Three-Tier Ranked Error List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#8ea096]">
@@ -157,7 +167,7 @@ export const PostSession: React.FC = () => {
             </h2>
           </div>
 
-          {/* Tier 1: Fix These First (Always Open, Max 3) */}
+          {/* Tier 1: Fix These First */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-black text-white uppercase tracking-wider">
@@ -183,8 +193,15 @@ export const PostSession: React.FC = () => {
                           "{err.said}"
                         </span>
                         <span className="text-xs font-bold text-[#62776d]">→</span>
-                        <span className="text-sm font-extrabold text-[#34d399] bg-[#16271e] border border-[#233d2f] px-2 py-0.5 rounded-md">
+                        <span className="text-sm font-extrabold text-[#34d399] bg-[#16271e] border border-[#233d2f] px-2 py-0.5 rounded-md inline-flex items-center gap-1.5">
                           "{err.correct}"
+                          <button
+                            onClick={() => err.correct && speakText(err.correct)}
+                            className="text-[#34d399] hover:text-white p-0.5 transition cursor-pointer"
+                            title="Hear correct pronunciation"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                          </button>
                         </span>
                       </div>
                       {err.detail && (
@@ -203,7 +220,7 @@ export const PostSession: React.FC = () => {
             )}
           </div>
 
-          {/* Tier 2: These Sound a Bit Off (Collapsible) */}
+          {/* Tier 2: These Sound a Bit Off */}
           {soundsOff.length > 0 && (
             <div className="bg-[#14201a] rounded-2xl border border-[#1e2f25] overflow-hidden shadow-xs">
               <button
@@ -228,7 +245,16 @@ export const PostSession: React.FC = () => {
                       <div className="flex items-center gap-2 flex-wrap text-xs sm:text-sm">
                         <span className="line-through text-red-400">"{err.said}"</span>
                         <span className="text-[#62776d]">→</span>
-                        <span className="font-bold text-white">"{err.correct}"</span>
+                        <span className="font-bold text-white flex items-center gap-1.5">
+                          "{err.correct}"
+                          <button
+                            onClick={() => err.correct && speakText(err.correct)}
+                            className="text-[#34d399] hover:text-white p-0.5 transition cursor-pointer"
+                            title="Hear correct pronunciation"
+                          >
+                            <Volume2 className="w-3 h-3" />
+                          </button>
+                        </span>
                       </div>
                       {err.detail && <p className="text-[11px] text-[#8ea096]">{err.detail}</p>}
                     </div>
@@ -238,7 +264,7 @@ export const PostSession: React.FC = () => {
             </div>
           )}
 
-          {/* Tier 3: Small Things (Collapsible) */}
+          {/* Tier 3: Small Things */}
           {smallThings.length > 0 && (
             <div className="bg-[#14201a] rounded-2xl border border-[#1e2f25] overflow-hidden shadow-xs">
               <button
@@ -259,11 +285,20 @@ export const PostSession: React.FC = () => {
               {openSmallThings && (
                 <div className="p-5 pt-0 space-y-3 border-t border-[#18261e]">
                   {smallThings.map((err, i) => (
-                    <div key={err.id || i} className="p-3.5 rounded-xl bg-[#0e1612] border border-[#18261e] space-y-1">
+                    <div key={err.id || i} className="p-3.5 rounded-xl bg-[#0e1612] border border-[#18261e] flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap text-xs sm:text-sm">
                         <span className="text-[#8ea096]">"{err.said}"</span>
                         <span className="text-[#62776d]">→</span>
-                        <span className="font-bold text-white">"{err.correct}"</span>
+                        <span className="font-bold text-white flex items-center gap-1.5">
+                          "{err.correct}"
+                          <button
+                            onClick={() => err.correct && speakText(err.correct)}
+                            className="text-[#34d399] hover:text-white p-0.5 transition cursor-pointer"
+                            title="Hear correct pronunciation"
+                          >
+                            <Volume2 className="w-3 h-3" />
+                          </button>
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -273,7 +308,7 @@ export const PostSession: React.FC = () => {
           )}
         </div>
 
-        {/* 3. Three "What Next?" Cards (Design Doc Part 9) */}
+        {/* 3. Three "What Next?" Cards */}
         <div className="space-y-4 pt-4">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#8ea096] px-1">
             What Next?

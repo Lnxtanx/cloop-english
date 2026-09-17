@@ -80,14 +80,30 @@ export const VoiceSessionView: React.FC = () => {
     }
   }, [session?.id, voice.isConnected, voice.connectionStatus, voice.connect])
 
-  // 3. Auto-navigate when AI concludes session
+  // 3. Auto-navigate when AI concludes session — WAIT for full audio drain so speech is never cut off!
   useEffect(() => {
     if (voice.sessionCompleted && session?.id) {
-      console.log('🎯 Tutor concluded the session. Navigating to summary...')
-      setTimeout(() => {
-        voice.disconnect()
-        navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`)
-      }, 800)
+      console.log('🎯 Tutor concluded the session. Waiting for audio playback to finish...')
+      let isCancelled = false
+
+      const drainAndNavigate = async () => {
+        // Wait for all remaining queued AI speech chunks to play out through the speakers
+        await voice.waitForAudioDrain(15000)
+        if (isCancelled) return
+
+        // 1.2s graceful pause after the tutor stops speaking before screen transitions
+        setTimeout(() => {
+          if (isCancelled) return
+          voice.disconnect()
+          navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`)
+        }, 1200)
+      }
+
+      drainAndNavigate()
+
+      return () => {
+        isCancelled = true
+      }
     }
   }, [voice.sessionCompleted, session?.id, trackKey, chapterKey, navigate, voice])
 
@@ -95,10 +111,11 @@ export const VoiceSessionView: React.FC = () => {
   const handleEndCall = useCallback(() => {
     if (!session) return
     voice.endSession()
+    // Give tutor a moment to acknowledge or disconnect cleanly
     setTimeout(() => {
       voice.disconnect()
       navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`)
-    }, 1000)
+    }, 1500)
   }, [session, voice, trackKey, chapterKey, navigate])
 
   return (
@@ -225,6 +242,8 @@ export const VoiceSessionView: React.FC = () => {
               <span className="text-slate-200">
                 {isInitializing || voice.connectionStatus === 'connecting'
                   ? 'Connecting to Cloop...'
+                  : voice.sessionCompleted || voice.isDrainingAudio
+                  ? 'Cloop is wrapping up practice...'
                   : voice.isAiSpeaking
                   ? 'Cloop is speaking...'
                   : voice.isUserSpeaking

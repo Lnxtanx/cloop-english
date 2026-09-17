@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Private / authenticated areas are not indexed. They are behind login anyway.
+
+Sitemap: https://english.cloopapp.com/sitemap.xml

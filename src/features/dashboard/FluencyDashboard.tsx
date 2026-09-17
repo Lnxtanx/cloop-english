@@ -14,7 +14,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/api/auth";
-import { getDashboardData, type DashboardData } from "@/lib/api/voice-sessions";
+import { getFluencyDashboardData } from "@/lib/api/voice-sessions";
 
 /**
  * Parameterized data interface for Fluency Dashboard
@@ -68,12 +68,12 @@ export interface FluencyDashboardModel {
 
 /** Default mock parameters matching the approved design screenshots exactly */
 const DEFAULT_DASHBOARD_DATA: FluencyDashboardModel = {
-  learnerName: "Meera",
-  learnerBadge: "EXAMPLE LEARNER",
+  learnerName: "Learner",
+  learnerBadge: "FOUNDATION LEARNER",
   subtitle: "Here's where your English is today — and the one thing to work on next.",
   stats: {
-    daysInARow: 3,
-    sentencesFixed: 28,
+    daysInARow: 0,
+    sentencesFixed: 0,
     currentLevelCode: "A1",
     levelName: "Beginner",
     levelSubtitle: "You are just getting started — that's perfectly okay.",
@@ -88,56 +88,28 @@ const DEFAULT_DASHBOARD_DATA: FluencyDashboardModel = {
     tag: "FOCUS ON THIS NOW",
     title: "Speaking in full sentences",
     description:
-      "Right now you often answer in one or two words. We'll turn those into full sentences — one line at a time, no rush.",
+      "Forming complete, clear sentences is the foundation of fluent spoken English. Start today's practice with Ravi.",
     ctaText: "Start today's practice →",
-    ctaUrl: "/assessment",
+    ctaUrl: "/chapters",
   },
-  hardRightNow: [
-    {
-      id: "full-sentences",
-      title: "Full sentences",
-      subtitle: "You use single words instead of complete sentences.",
-      statusBadge: "JUST STARTED",
-      simpleFixLabel: "Simple fix:",
-      simpleFixText:
-        'When you answer, add a subject and a verb. Not "office", but "I go to the office"...',
-    },
-  ],
-  alreadyGoodAt: [
-    {
-      id: "everyday-words",
-      icon: "message",
-      title: "Everyday words",
-      description: "You already know lots of common words.",
-    },
-    {
-      id: "understanding",
-      icon: "lightbulb",
-      title: "Understanding",
-      description: "You understand more than you can say — that's a great sign.",
-    },
-    {
-      id: "keep-trying",
-      icon: "thumbsUp",
-      title: "You keep trying",
-      description: "You don't give up when English feels hard.",
-    },
-  ],
+  hardRightNow: [],
+  alreadyGoodAt: [],
   journey: [
     {
-      id: "say-hello",
-      title: "Saying hello & your name",
-      status: "DONE",
-    },
-    {
-      id: "full-sentences-journey",
-      title: "Speaking in full sentences",
+      id: "saying_hello",
+      title: "Saying Hello & Introductions",
       status: "YOU_ARE_HERE",
     },
     {
-      id: "talking-past",
+      id: "talking_with_friends",
       stepNumber: 2,
-      title: "Talking about the past",
+      title: "Talking with Friends",
+      status: "NEXT",
+    },
+    {
+      id: "at_home",
+      stepNumber: 3,
+      title: "At Home Conversations",
       status: "NEXT",
     },
   ],
@@ -148,29 +120,32 @@ export const FluencyDashboard: React.FC = () => {
   const user = getCurrentUser();
   const [model, setModel] = useState<FluencyDashboardModel>(DEFAULT_DASHBOARD_DATA);
 
-  // Load user details and existing API analytics if present, keeping defaults aligned with target design
+  // Load live fluency dashboard data from backend API
   useEffect(() => {
     const rawUser = getCurrentUser();
-    const name = rawUser?.name ? rawUser.name.split(" ")[0] : "Meera";
+    const fallbackName = rawUser?.name ? rawUser.name.split(" ")[0] : "Learner";
 
-    getDashboardData()
-      .then((apiData: DashboardData | null) => {
+    getFluencyDashboardData()
+      .then((apiData) => {
         if (apiData) {
+          setModel({
+            ...apiData,
+            learnerName: apiData.learnerName || fallbackName,
+          });
+        } else {
           setModel((prev) => ({
             ...prev,
-            learnerName: name,
-            stats: {
-              ...prev.stats,
-              daysInARow: apiData.totalSessions > 0 ? Math.max(apiData.totalSessions, 3) : 3,
-              sentencesFixed: apiData.totalMinutes > 0 ? apiData.totalMinutes * 4 : 28,
-            },
+            learnerName: fallbackName,
+            learnerBadge: "FOUNDATION LEARNER",
           }));
-        } else {
-          setModel((prev) => ({ ...prev, learnerName: name }));
         }
       })
       .catch(() => {
-        setModel((prev) => ({ ...prev, learnerName: name }));
+        setModel((prev) => ({
+          ...prev,
+          learnerName: fallbackName,
+          learnerBadge: "FOUNDATION LEARNER",
+        }));
       });
   }, []);
 
@@ -365,46 +340,52 @@ export const FluencyDashboard: React.FC = () => {
             <span>WHAT'S HARD RIGHT NOW — AND WE'RE FIXING IT</span>
           </div>
 
-          {model.hardRightNow.map((item) => (
-            <div
-              key={item.id}
-              className="bg-[#1c1613] border border-[#382a20] rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3.5">
-                  {/* Purple squircle with speaking silhouette icon */}
-                  <div className="w-10 h-10 rounded-xl bg-[#2a243a] border border-[#3e3455] flex items-center justify-center text-purple-300 shrink-0">
-                    <Volume2 className="w-5 h-5 text-purple-300" />
+          {model.hardRightNow && model.hardRightNow.length > 0 ? (
+            model.hardRightNow.map((item) => (
+              <div
+                key={item.id}
+                className="bg-[#1c1613] border border-[#382a20] rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3.5">
+                    {/* Purple squircle with speaking silhouette icon */}
+                    <div className="w-10 h-10 rounded-xl bg-[#2a243a] border border-[#3e3455] flex items-center justify-center text-purple-300 shrink-0">
+                      <Volume2 className="w-5 h-5 text-purple-300" />
+                    </div>
+
+                    <div>
+                      <h4 className="text-base font-bold text-white inline mr-2">
+                        {item.title}
+                      </h4>
+                      <span className="text-sm text-[#9ca3af] font-normal">
+                        {item.subtitle}
+                      </span>
+                    </div>
                   </div>
 
-                  <div>
-                    <h4 className="text-base font-bold text-white inline mr-2">
-                      {item.title}
-                    </h4>
-                    <span className="text-sm text-[#9ca3af] font-normal">
-                      {item.subtitle}
-                    </span>
+                  {/* Status Badge: 3 dots + JUST STARTED */}
+                  <div className="shrink-0 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#f97316]">
+                    <span className="tracking-tighter text-sm">•••</span>
+                    <span>{item.statusBadge}</span>
                   </div>
                 </div>
 
-                {/* Status Badge: 3 dots + JUST STARTED */}
-                <div className="shrink-0 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#f97316]">
-                  <span className="tracking-tighter text-sm">•••</span>
-                  <span>{item.statusBadge}</span>
+                {/* Simple fix line */}
+                <div className="pt-1 text-sm leading-relaxed border-t border-[#2e2118]/80 mt-2">
+                  <span className="font-bold text-[#fb923c] mr-1.5">
+                    {item.simpleFixLabel}
+                  </span>
+                  <span className="text-[#d1d5db]">
+                    {item.simpleFixText}
+                  </span>
                 </div>
               </div>
-
-              {/* Simple fix line */}
-              <div className="pt-1 text-sm leading-relaxed border-t border-[#2e2118]/80 mt-2">
-                <span className="font-bold text-[#fb923c] mr-1.5">
-                  {item.simpleFixLabel}
-                </span>
-                <span className="text-[#d1d5db]">
-                  {item.simpleFixText}
-                </span>
-              </div>
+            ))
+          ) : (
+            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-5 text-center text-xs sm:text-sm text-[#8ea096]">
+              ✨ No speech errors recorded yet! Complete your first spoken practice session to see personalized speech diagnostics.
             </div>
-          ))}
+          )}
         </div>
 
         {/* ── 6. "🌟 WHAT YOU'RE ALREADY GOOD AT" ── */}
@@ -414,33 +395,39 @@ export const FluencyDashboard: React.FC = () => {
             <span>WHAT YOU'RE ALREADY GOOD AT</span>
           </div>
 
-          <div className="space-y-3">
-            {model.alreadyGoodAt.map((item) => {
-              return (
-                <div
-                  key={item.id}
-                  className="bg-[#122019] border border-[#1d3527] rounded-2xl p-4 sm:p-5 flex items-center gap-4 hover:border-[#294a37] transition-colors shadow-sm"
-                >
-                  {/* Circle Icon Badge */}
-                  <div className="w-9 h-9 rounded-full bg-[#182c22] border border-[#224031] flex items-center justify-center text-base shrink-0">
-                    {item.icon === "message" && <span>💬</span>}
-                    {item.icon === "lightbulb" && <span>💡</span>}
-                    {item.icon === "thumbsUp" && <span>🙌</span>}
-                  </div>
+          {model.alreadyGoodAt && model.alreadyGoodAt.length > 0 ? (
+            <div className="space-y-3">
+              {model.alreadyGoodAt.map((item) => {
+                return (
+                  <div
+                    key={item.id}
+                    className="bg-[#122019] border border-[#1d3527] rounded-2xl p-4 sm:p-5 flex items-center gap-4 hover:border-[#294a37] transition-colors shadow-sm"
+                  >
+                    {/* Circle Icon Badge */}
+                    <div className="w-9 h-9 rounded-full bg-[#182c22] border border-[#224031] flex items-center justify-center text-base shrink-0">
+                      {item.icon === "message" && <span>💬</span>}
+                      {item.icon === "lightbulb" && <span>💡</span>}
+                      {item.icon === "thumbsUp" && <span>🙌</span>}
+                    </div>
 
-                  {/* Title & Description inline */}
-                  <div className="text-sm sm:text-base leading-snug">
-                    <span className="font-bold text-[#34d399] mr-2">
-                      {item.title}
-                    </span>
-                    <span className="text-[#8ea096] font-normal">
-                      {item.description}
-                    </span>
+                    {/* Title & Description inline */}
+                    <div className="text-sm sm:text-base leading-snug">
+                      <span className="font-bold text-[#34d399] mr-2">
+                        {item.title}
+                      </span>
+                      <span className="text-[#8ea096] font-normal">
+                        {item.description}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-5 text-center text-xs sm:text-sm text-[#8ea096]">
+              🌟 Complete your first speaking session with Ravi to reveal your natural conversation strengths!
+            </div>
+          )}
         </div>
 
         {/* ── 7. "📖 YOUR JOURNEY" ── */}

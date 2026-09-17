@@ -24,6 +24,7 @@ export interface VoiceSessionHookState {
   micVolume: number
   aiVolume: number
   frequencyData: number[] // 16 frequency bands for visualizer (0 to 1)
+  isDrainingAudio: boolean
 }
 
 interface VoiceMessage {
@@ -148,6 +149,27 @@ class AudioStreamer {
     }
   }
 
+  waitForDrain(timeoutMs: number = 15000): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.isPlaying && this.activeSources.length === 0) {
+        return resolve()
+      }
+
+      const startTime = Date.now()
+      const checkInterval = setInterval(() => {
+        const hasFinishedPlayback = !this.isPlaying || this.context.currentTime >= this.scheduledTime - 0.05
+        const isTimedOut = Date.now() - startTime > timeoutMs
+
+        if (hasFinishedPlayback || isTimedOut) {
+          clearInterval(checkInterval)
+          this.isPlaying = false
+          this.onPlayChange?.(false)
+          resolve()
+        }
+      }, 100)
+    })
+  }
+
   stop() {
     this.scheduledTime = 0
     this.activeSources.forEach((s) => {
@@ -185,6 +207,7 @@ export function useVoiceSession(
     micVolume: 0,
     aiVolume: 0,
     frequencyData: Array(16).fill(0),
+    isDrainingAudio: false,
   })
 
   const wsRef = useRef<WebSocket | null>(null)
@@ -536,10 +559,20 @@ export function useVoiceSession(
     }
   }, [])
 
+  // Wait for queued AI audio buffers to drain completely so AI speech is never cut off
+  const waitForAudioDrain = useCallback(async (timeoutMs: number = 15000): Promise<void> => {
+    if (audioStreamerRef.current) {
+      setState((prev) => ({ ...prev, isDrainingAudio: true }))
+      await audioStreamerRef.current.waitForDrain(timeoutMs)
+      setState((prev) => ({ ...prev, isDrainingAudio: false }))
+    }
+  }, [])
+
   return {
     ...state,
     connect,
     disconnect,
     endSession,
+    waitForAudioDrain,
   }
 }

@@ -40,6 +40,15 @@ export interface SessionError {
   count?: number
 }
 
+export interface PostSessionMetrics {
+  wpm: number
+  paceRating: string
+  fluencyScore: number
+  cefrEstimate: string
+  durationMinutes: number
+  goalCompleted: boolean
+}
+
 export interface PostSessionResult {
   sessionId: number
   durationSeconds: number
@@ -48,6 +57,7 @@ export interface PostSessionResult {
   summary: string
   learnerDidWell: string
   oneThingToFix: string
+  metrics?: PostSessionMetrics
   tiers: {
     fixFirst: SessionError[]
     soundsOff: SessionError[]
@@ -207,16 +217,62 @@ export async function getDashboardData(): Promise<DashboardData | null> {
 }
 
 /**
- * Get current learner profile
+ * Full Fluency Dashboard Model for Voice Practice
  */
-export async function getLearnerProfile(): Promise<LearnerProfile | null> {
+export interface FluencyDashboardModel {
+  learnerName: string
+  learnerBadge: string
+  subtitle: string
+  stats: {
+    daysInARow: number
+    sentencesFixed: number
+    currentLevelCode: string
+    levelName: string
+    levelSubtitle: string
+  }
+  stages: {
+    id: string
+    label: string
+    isCurrent: boolean
+    isPassed: boolean
+  }[]
+  focusHero: {
+    tag: string
+    title: string
+    description: string
+    ctaText: string
+    ctaUrl: string
+  }
+  hardRightNow: {
+    id: string
+    title: string
+    subtitle: string
+    statusBadge: string
+    simpleFixLabel: string
+    simpleFixText: string
+  }[]
+  alreadyGoodAt: {
+    id: string
+    icon: 'message' | 'lightbulb' | 'thumbsUp'
+    title: string
+    description: string
+  }[]
+  journey: {
+    id: string
+    stepNumber?: number
+    title: string
+    status: 'DONE' | 'YOU_ARE_HERE' | 'NEXT'
+  }[]
+}
+
+export async function getFluencyDashboardData(): Promise<FluencyDashboardModel | null> {
   try {
-    const res = await fetchWithAuth('/learner-profile')
+    const res = await fetchWithAuth('/voice-sessions/dashboard/fluency')
     if (!res.ok) return null
-    const data = await res.json()
-    return data.profile
+    return await res.json()
   } catch {
     return null
   }
 }
+
 
