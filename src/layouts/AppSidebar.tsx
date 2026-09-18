@@ -58,26 +58,26 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
   );
 
   const renderFooter = () => (
-    <div className="p-3 border-t border-[#18261e] bg-[#0c1410] shrink-0">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-full bg-[#16271e] text-[#34d399] font-extrabold text-xs flex items-center justify-center shrink-0 border border-[#233d2f]">
-            {user?.name ? user.name.charAt(0).toUpperCase() : "V"}
-          </div>
-          <div className="truncate">
-            <span className="block text-xs font-bold text-white truncate">{user?.name || "vivek"}</span>
-            <span className="block text-[10px] text-[#768a7f] truncate">{user?.email || "learner@cloopapp.com"}</span>
-          </div>
+    <div className="p-3 border-t border-[#18261e] bg-[#0c1410] shrink-0 space-y-2.5">
+      <div className="flex items-center gap-2.5 overflow-hidden px-1">
+        <div className="w-8 h-8 rounded-full bg-[#16271e] text-[#34d399] font-extrabold text-xs flex items-center justify-center shrink-0 border border-[#233d2f]">
+          {user?.name ? user.name.charAt(0).toUpperCase() : "V"}
         </div>
-
-        <button
-          onClick={() => logoutUser()}
-          className="p-1.5 text-[#768a7f] hover:text-red-400 hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
-          title="Log Out"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
+        <div className="truncate flex-1 min-w-0">
+          <span className="block text-xs font-bold text-white truncate">{user?.name || "vivek"}</span>
+          <span className="block text-[10px] text-[#768a7f] truncate">{user?.email || "learner@cloopapp.com"}</span>
+        </div>
       </div>
+
+      <button
+        type="button"
+        onClick={() => logoutUser()}
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-rose-400 hover:text-white bg-rose-950/30 hover:bg-rose-600/90 border border-rose-900/40 hover:border-rose-500 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+        title="Log Out of your account"
+      >
+        <LogOut className="w-4 h-4 shrink-0" />
+        <span className="tracking-wide">Log Out</span>
+      </button>
     </div>
   );
 

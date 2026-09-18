@@ -11,15 +11,15 @@ export const Dashboard: React.FC = () => {
 
   return (
     <DashboardLayout title="Home">
-      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-16 sm:pb-24 text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <div className="w-full max-w-4xl space-y-6 sm:space-y-8 pb-16 sm:pb-24 text-white font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
         
         {/* Header */}
-        <div className="pt-2 sm:pt-4 space-y-1.5 sm:space-y-2">
+        <div className="pt-2 sm:pt-4 space-y-1.5 sm:space-y-2 text-left">
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2">
             <span>Hi {firstName}</span>
             <span className="inline-block animate-wave origin-[70%_70%]">👋</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#8ea096] font-medium leading-relaxed">
+          <p className="text-sm sm:text-base text-white font-medium leading-relaxed">
             Choose what you would like to practice today to boost your English fluency.
           </p>
         </div>

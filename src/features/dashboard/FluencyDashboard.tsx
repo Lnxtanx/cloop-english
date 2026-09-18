@@ -151,33 +151,33 @@ export const FluencyDashboard: React.FC = () => {
 
   return (
     <DashboardLayout title="Dashboard">
-      <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6 pb-16 sm:pb-24 text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <div className="w-full max-w-4xl space-y-5 sm:space-y-6 pb-16 sm:pb-24 text-white font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
         
         {/* ── 1. Header with greeting, subtitle, and learner badge ── */}
-        <div className="pt-1 space-y-1 sm:space-y-1.5">
+        <div className="pt-1 space-y-1 sm:space-y-1.5 text-left">
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2">
             <span>Hi {model.learnerName}</span>
             <span className="inline-block animate-wave origin-[70%_70%]">👋</span>
           </h1>
-          <p className="text-xs sm:text-base text-[#8ea096] font-medium leading-relaxed">
+          <p className="text-xs sm:text-base text-white font-medium leading-relaxed">
             {model.subtitle}
           </p>
           <div className="pt-0.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#16241c] text-[#7d9387] border border-[#22362a] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#526b5d]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#16241c] text-white border border-[#2e4a38] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               {model.learnerBadge}
             </span>
           </div>
         </div>
 
         {/* ── 2. Three Metric Stat Cards ── */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 text-left">
           {/* Card 1: Days in a row */}
           <div className="bg-[#14201a] border border-[#1e2f25] rounded-xl sm:rounded-3xl p-3 sm:p-5 shadow-sm hover:border-[#2b4234] transition-colors">
             <div className="text-xl sm:text-3xl font-black text-white">
               {model.stats.daysInARow}
             </div>
-            <div className="text-[11px] sm:text-sm text-[#8ea096] font-medium mt-0.5 sm:mt-1 flex items-center gap-1">
+            <div className="text-[11px] sm:text-sm text-white font-medium mt-0.5 sm:mt-1 flex items-center gap-1">
               <span>days in a row</span>
               <span className="text-xs sm:text-sm">🔥</span>
             </div>
@@ -188,7 +188,7 @@ export const FluencyDashboard: React.FC = () => {
             <div className="text-xl sm:text-3xl font-black text-white">
               {model.stats.sentencesFixed}
             </div>
-            <div className="text-[11px] sm:text-sm text-[#8ea096] font-medium mt-0.5 sm:mt-1 truncate">
+            <div className="text-[11px] sm:text-sm text-white font-medium mt-0.5 sm:mt-1 truncate">
               sentences fixed
             </div>
           </div>
@@ -198,26 +198,26 @@ export const FluencyDashboard: React.FC = () => {
             <div className="text-xl sm:text-3xl font-black text-white">
               {model.stats.currentLevelCode}
             </div>
-            <div className="text-[11px] sm:text-sm text-[#8ea096] font-medium mt-0.5 sm:mt-1 truncate">
+            <div className="text-[11px] sm:text-sm text-white font-medium mt-0.5 sm:mt-1 truncate">
               your level now
             </div>
           </div>
         </div>
 
         {/* ── 3. Level & Progress Stepper Card ── */}
-        <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
+        <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6 text-left">
           {/* Card Header: Level name + Level A1 Badge */}
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-0.5">
               <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
                 {model.stats.levelName}
               </h2>
-              <p className="text-xs sm:text-sm text-[#8ea096] font-medium">
+              <p className="text-xs sm:text-sm text-white font-medium">
                 {model.stats.levelSubtitle}
               </p>
             </div>
 
-            <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#162738] text-[#60a5fa] border border-[#1e3a5a] text-[11px] sm:text-xs font-bold tracking-wide shrink-0">
+            <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#162738] text-white border border-[#2563eb]/60 text-[11px] sm:text-xs font-bold tracking-wide shrink-0">
               Level {model.stats.currentLevelCode}
             </span>
           </div>
@@ -266,7 +266,7 @@ export const FluencyDashboard: React.FC = () => {
                         className={`text-[10px] sm:text-xs mt-2 font-medium transition-colors leading-tight ${
                           stage.isCurrent
                             ? "text-white font-bold"
-                            : "text-[#5e7468]"
+                            : "text-white"
                         }`}
                       >
                         {stage.label}
@@ -334,9 +334,9 @@ export const FluencyDashboard: React.FC = () => {
         </div>
 
         {/* ── 5. "🧩 WHAT'S HARD RIGHT NOW — AND WE'RE FIXING IT" ── */}
-        <div className="space-y-3 pt-1">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7f978a] px-1">
-            <span className="text-sm">🧩</span>
+        <div className="space-y-3 pt-1 text-left">
+          <div className="flex items-center gap-2 text-sm sm:text-base md:text-lg font-black uppercase tracking-wider text-white px-1">
+            <span className="text-base sm:text-lg md:text-xl">🧩</span>
             <span>WHAT'S HARD RIGHT NOW — AND WE'RE FIXING IT</span>
           </div>
 
@@ -344,7 +344,7 @@ export const FluencyDashboard: React.FC = () => {
             model.hardRightNow.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#1c1613] border border-[#382a20] rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm"
+                className="bg-[#14201a] border border-[#22352a] rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3.5">
@@ -357,41 +357,41 @@ export const FluencyDashboard: React.FC = () => {
                       <h4 className="text-base font-bold text-white inline mr-2">
                         {item.title}
                       </h4>
-                      <span className="text-sm text-[#9ca3af] font-normal">
+                      <span className="text-sm text-white font-normal">
                         {item.subtitle}
                       </span>
                     </div>
                   </div>
 
                   {/* Status Badge: 3 dots + JUST STARTED */}
-                  <div className="shrink-0 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#f97316]">
+                  <div className="shrink-0 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-white bg-orange-600/30 border border-orange-500/50 px-2.5 py-0.5 rounded-full">
                     <span className="tracking-tighter text-sm">•••</span>
                     <span>{item.statusBadge}</span>
                   </div>
                 </div>
 
                 {/* Simple fix line */}
-                <div className="pt-1 text-sm leading-relaxed border-t border-[#2e2118]/80 mt-2">
-                  <span className="font-bold text-[#fb923c] mr-1.5">
+                <div className="pt-1 text-sm leading-relaxed border-t border-white/15 mt-2">
+                  <span className="font-bold text-white mr-1.5">
                     {item.simpleFixLabel}
                   </span>
-                  <span className="text-[#d1d5db]">
+                  <span className="text-white">
                     {item.simpleFixText}
                   </span>
                 </div>
               </div>
             ))
           ) : (
-            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-5 text-center text-xs sm:text-sm text-[#8ea096]">
+            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-4 sm:p-5 text-left text-xs sm:text-sm text-white">
               ✨ No speech errors recorded yet! Complete your first spoken practice session to see personalized speech diagnostics.
             </div>
           )}
         </div>
 
         {/* ── 6. "🌟 WHAT YOU'RE ALREADY GOOD AT" ── */}
-        <div className="space-y-3 pt-1">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7f978a] px-1">
-            <span className="text-sm">🌟</span>
+        <div className="space-y-3 pt-1 text-left">
+          <div className="flex items-center gap-2 text-sm sm:text-base md:text-lg font-black uppercase tracking-wider text-white px-1">
+            <span className="text-base sm:text-lg md:text-xl">🌟</span>
             <span>WHAT YOU'RE ALREADY GOOD AT</span>
           </div>
 
@@ -412,10 +412,10 @@ export const FluencyDashboard: React.FC = () => {
 
                     {/* Title & Description inline */}
                     <div className="text-sm sm:text-base leading-snug">
-                      <span className="font-bold text-[#34d399] mr-2">
+                      <span className="font-bold text-white mr-2">
                         {item.title}
                       </span>
-                      <span className="text-[#8ea096] font-normal">
+                      <span className="text-white font-normal">
                         {item.description}
                       </span>
                     </div>
@@ -424,16 +424,16 @@ export const FluencyDashboard: React.FC = () => {
               })}
             </div>
           ) : (
-            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-5 text-center text-xs sm:text-sm text-[#8ea096]">
+            <div className="bg-[#14201a] border border-[#1e2f25] rounded-2xl p-4 sm:p-5 text-left text-xs sm:text-sm text-white">
               🌟 Complete your first speaking session with Cloop to reveal your natural conversation strengths!
             </div>
           )}
         </div>
 
         {/* ── 7. "📖 YOUR JOURNEY" ── */}
-        <div className="space-y-3 pt-1">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#7f978a] px-1">
-            <span className="text-sm">📖</span>
+        <div className="space-y-3 pt-1 text-left">
+          <div className="flex items-center gap-2 text-sm sm:text-base md:text-lg font-black uppercase tracking-wider text-white px-1">
+            <span className="text-base sm:text-lg md:text-xl">📖</span>
             <span>YOUR JOURNEY</span>
           </div>
 
@@ -459,18 +459,12 @@ export const FluencyDashboard: React.FC = () => {
                     )}
 
                     {step.status === "NEXT" && (
-                      <div className="w-7 h-7 rounded-full border border-dashed border-[#344b3e] text-[#60796b] text-xs font-bold flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-full border border-dashed border-white/40 text-white text-xs font-bold flex items-center justify-center shrink-0">
                         {step.stepNumber || 2}
                       </div>
                     )}
 
-                    <span
-                      className={`text-sm sm:text-base truncate ${
-                        step.status === "NEXT"
-                          ? "text-[#7d9387] font-medium"
-                          : "text-white font-bold"
-                      }`}
-                    >
+                    <span className="text-sm sm:text-base truncate text-white font-bold">
                       {step.title}
                     </span>
                   </div>
@@ -490,7 +484,7 @@ export const FluencyDashboard: React.FC = () => {
                     )}
 
                     {step.status === "NEXT" && (
-                      <span className="px-3 py-1 rounded-full bg-[#18261e] text-[#647c70] border border-[#22352b] text-xs font-bold uppercase tracking-wider">
+                      <span className="px-3 py-1 rounded-full bg-[#18261e] text-white border border-[#2d4236] text-xs font-bold uppercase tracking-wider">
                         NEXT
                       </span>
                     )}

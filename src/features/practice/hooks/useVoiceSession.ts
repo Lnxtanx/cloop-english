@@ -497,7 +497,7 @@ export function useVoiceSession(
           }
 
           // Session complete (Tutor ended session or user finished)
-          if (msg.type === 'session_complete') {
+          if (msg.type === 'session_complete' || msg.type === 'end_session' || msg.type === 'session_ended') {
             console.log('🎉 [Voice Hook] Session complete received!', msg)
             setState((prev) => ({
               ...prev,

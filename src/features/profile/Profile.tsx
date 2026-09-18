@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
-import { getCurrentUser } from "@/lib/api/auth";
-import { Save } from "lucide-react";
+import { getCurrentUser, logoutUser } from "@/lib/api/auth";
+import { Save, LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 export const Profile: React.FC = () => {
@@ -24,36 +24,48 @@ export const Profile: React.FC = () => {
 
   return (
     <DashboardLayout title="Profile & Fluency Goals">
-      <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6 pb-16 sm:pb-24 text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <div className="w-full max-w-3xl space-y-5 sm:space-y-6 pb-16 sm:pb-24 text-white font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
         
         {/* Header */}
-        <div className="pt-1 space-y-1 sm:space-y-1.5">
+        <div className="pt-1 space-y-1 sm:space-y-1.5 text-left">
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2">
             <span>Hi {firstName}</span>
             <span className="inline-block animate-wave origin-[70%_70%]">👋</span>
           </h1>
-          <p className="text-xs sm:text-base text-[#8ea096] font-medium leading-relaxed">
+          <p className="text-xs sm:text-base text-white font-medium leading-relaxed">
             Manage your personal preferences, target fluency level, and learning settings
           </p>
           <div className="pt-0.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#16241c] text-[#7d9387] border border-[#22362a] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#526b5d]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#16241c] text-emerald-400 border border-[#22362a] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               LEARNER PROFILE
             </span>
           </div>
         </div>
 
         {/* Profile Card */}
-        <div className="bg-[#14201a] border border-[#1e2f25] p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-sm space-y-5 sm:space-y-6">
-          {/* User Avatar Info */}
-          <div className="flex items-center gap-3.5 sm:gap-4 border-b border-[#1e2f25] pb-5 sm:pb-6">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#16271e] border border-[#233d2f] text-[#34d399] flex items-center justify-center text-xl sm:text-2xl font-black shrink-0">
-              {name.charAt(0).toUpperCase()}
+        <div className="bg-[#14201a] border border-[#1e2f25] p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-sm space-y-5 sm:space-y-6 text-left">
+          {/* User Avatar Info + Log Out Button */}
+          <div className="flex items-center justify-between gap-4 border-b border-[#1e2f25] pb-5 sm:pb-6">
+            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#16271e] border border-[#233d2f] text-[#34d399] flex items-center justify-center text-xl sm:text-2xl font-black shrink-0">
+                {name.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-lg sm:text-xl font-bold text-white truncate">{name}</h3>
+                <p className="text-xs text-[#8ea096] truncate mt-0.5">{email}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h3 className="text-lg sm:text-xl font-bold text-white truncate">{name}</h3>
-              <p className="text-xs text-[#8ea096] truncate mt-0.5">{email}</p>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => logoutUser()}
+              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-400 hover:text-white bg-rose-950/30 hover:bg-rose-600/90 border border-rose-900/40 hover:border-rose-500 transition-all flex items-center gap-2 cursor-pointer active:scale-95 shrink-0 shadow-xs"
+              title="Log Out of your account"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Log Out</span>
+            </button>
           </div>
 
           <form onSubmit={handleSave} className="space-y-5">
@@ -117,12 +129,21 @@ export const Profile: React.FC = () => {
               </select>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-3 border-t border-[#1e2f25] flex flex-wrap items-center justify-between gap-3">
               <button
                 type="submit"
                 className="px-6 py-3 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold rounded-full text-sm shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Save Profile Preferences
+              </button>
+
+              <button
+                type="button"
+                onClick={() => logoutUser()}
+                className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-rose-400 hover:text-white bg-rose-950/20 hover:bg-rose-600/90 border border-rose-900/30 hover:border-rose-500 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Log Out</span>
               </button>
             </div>
           </form>
