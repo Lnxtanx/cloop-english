@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import {
   Mic,
-  MicOff,
   PhoneOff,
   Volume2,
   Loader2,
@@ -15,6 +14,84 @@ import { loginUser } from '@/lib/api/auth'
 import { getTrack, getChapter } from '@/lib/course-catalog'
 import { useVoiceSession } from './hooks/useVoiceSession'
 
+// ============================================================
+// Zero-Render Hardware-Accelerated Waveform Visualizer
+// ============================================================
+
+interface WaveformVisualizerProps {
+  isAiSpeaking: boolean
+  isUserSpeaking: boolean
+  getFrequencyData: () => number[]
+}
+
+const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
+  isAiSpeaking,
+  isUserSpeaking,
+  getFrequencyData,
+}) => {
+  const barsRef = useRef<(HTMLDivElement | null)[]>([])
+  const animFrameRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    let isActive = true
+
+    const update = () => {
+      if (!isActive) return
+      const freqs = getFrequencyData()
+      const isVoiceActive = isAiSpeaking || isUserSpeaking
+
+      for (let i = 0; i < 16; i++) {
+        const bar = barsRef.current[i]
+        if (bar) {
+          const val = freqs[i] || 0
+          const height = isVoiceActive ? Math.max(8, Math.min(95, Math.round(val * 100))) : 5
+          bar.style.height = `${height}px`
+          bar.style.opacity = isVoiceActive ? '0.9' : '0.25'
+        }
+      }
+
+      animFrameRef.current = requestAnimationFrame(update)
+    }
+
+    animFrameRef.current = requestAnimationFrame(update)
+
+    return () => {
+      isActive = false
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current)
+      }
+    }
+  }, [isAiSpeaking, isUserSpeaking, getFrequencyData])
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center gap-1 sm:gap-1.5 pointer-events-none">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <div
+          key={i}
+          ref={(el) => {
+            barsRef.current[i] = el
+          }}
+          className={`w-1 rounded-full transition-all duration-75 ${
+            isAiSpeaking
+              ? 'bg-gradient-to-t from-emerald-500 to-teal-200 shadow-xs shadow-emerald-400'
+              : isUserSpeaking
+              ? 'bg-gradient-to-t from-[#34d399] to-emerald-300 shadow-xs shadow-[#34d399]'
+              : 'bg-[#1e2f25]'
+          }`}
+          style={{
+            height: '5px',
+            opacity: 0.25,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+// ============================================================
+// Main VoiceSessionView Component
+// ============================================================
+
 export const VoiceSessionView: React.FC = () => {
   const { trackKey, chapterKey } = useParams<{ trackKey: string; chapterKey: string }>()
   const navigate = useNavigate()
@@ -25,7 +102,8 @@ export const VoiceSessionView: React.FC = () => {
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   const [showSubtitles, setShowSubtitles] = useState(true)
-  const [isMicMuted, setIsMicMuted] = useState(false)
+
+  const hasNavigatedRef = useRef(false)
 
   const voice = useVoiceSession(
     session?.id ?? null,
@@ -78,44 +156,42 @@ export const VoiceSessionView: React.FC = () => {
     if (session?.id && !voice.isConnected && voice.connectionStatus === 'disconnected') {
       voice.connect()
     }
-  }, [session?.id, voice.isConnected, voice.connectionStatus, voice.connect])
+  }, [session?.id, voice.isConnected, voice.connectionStatus])
 
   // 3. Auto-navigate when AI concludes session — WAIT for full audio drain so speech is never cut off!
   useEffect(() => {
-    if (voice.sessionCompleted && session?.id) {
+    if (voice.sessionCompleted && session?.id && !hasNavigatedRef.current) {
+      hasNavigatedRef.current = true
       console.log('🎯 Tutor concluded the session. Waiting for audio playback to finish...')
-      let isCancelled = false
 
       const drainAndNavigate = async () => {
-        // Wait for all remaining queued AI speech chunks to play out through the speakers
-        await voice.waitForAudioDrain(15000)
-        if (isCancelled) return
+        try {
+          // Wait up to 8s for queued speech to finish playing cleanly
+          await voice.waitForAudioDrain(8000)
+        } catch (e) {
+          console.warn('[VoiceSession] Audio drain notice:', e)
+        }
 
-        // 1.2s graceful pause after the tutor stops speaking before screen transitions
+        // Graceful pause before transitioning to report
         setTimeout(() => {
-          if (isCancelled) return
           voice.disconnect()
-          navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`)
-        }, 1200)
+          navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`, { replace: true })
+        }, 800)
       }
 
       drainAndNavigate()
-
-      return () => {
-        isCancelled = true
-      }
     }
-  }, [voice.sessionCompleted, session?.id, trackKey, chapterKey, navigate, voice])
+  }, [voice.sessionCompleted, session?.id, trackKey, chapterKey, navigate])
 
   // Manual end call
   const handleEndCall = useCallback(() => {
-    if (!session) return
+    if (!session || hasNavigatedRef.current) return
+    hasNavigatedRef.current = true
     voice.endSession()
-    // Give tutor a moment to acknowledge or disconnect cleanly
     setTimeout(() => {
       voice.disconnect()
-      navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`)
-    }, 1500)
+      navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`, { replace: true })
+    }, 1000)
   }, [session, voice, trackKey, chapterKey, navigate])
 
   return (
@@ -202,29 +278,12 @@ export const VoiceSessionView: React.FC = () => {
               )}
             </div>
 
-            {/* 16 Animated Waveform Bars Dancing in Orbit/Wave */}
-            <div className="absolute inset-0 flex items-center justify-center gap-1 sm:gap-1.5 pointer-events-none">
-              {voice.frequencyData.slice(0, 16).map((val, i) => {
-                const active = voice.isAiSpeaking || voice.isUserSpeaking
-                const height = active ? Math.max(10, val * 100) : 5
-                return (
-                  <div
-                    key={i}
-                    className={`w-1 rounded-full transition-all duration-75 ${
-                      voice.isAiSpeaking
-                        ? 'bg-gradient-to-t from-emerald-500 to-teal-200 shadow-xs shadow-emerald-400'
-                        : voice.isUserSpeaking
-                        ? 'bg-gradient-to-t from-[#34d399] to-emerald-300 shadow-xs shadow-[#34d399]'
-                        : 'bg-[#1e2f25]'
-                    }`}
-                    style={{
-                      height: `${height}px`,
-                      opacity: active ? 0.9 : 0.25,
-                    }}
-                  />
-                )
-              })}
-            </div>
+            {/* 16 Animated Waveform Bars (Zero-render DOM animation) */}
+            <WaveformVisualizer
+              isAiSpeaking={voice.isAiSpeaking}
+              isUserSpeaking={voice.isUserSpeaking}
+              getFrequencyData={voice.getFrequencyData}
+            />
           </div>
 
           {/* Clean Status Pill */}

@@ -21,9 +21,6 @@ export interface VoiceSessionHookState {
     oneThingToFix: string
     durationSeconds: number
   } | null
-  micVolume: number
-  aiVolume: number
-  frequencyData: number[] // 16 frequency bands for visualizer (0 to 1)
   isDrainingAudio: boolean
 }
 
@@ -45,23 +42,24 @@ interface VoiceMessage {
 }
 
 // ============================================================
-// Helper Utilities
+// Helper Utilities (High-performance, Zero-GC-churn)
 // ============================================================
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  let binary = ''
   const bytes = new Uint8Array(buffer)
-  const len = bytes.byteLength
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i])
+  let binary = ''
+  const chunkSize = 0x8000 // 32KB chunks
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as any)
   }
   return btoa(binary)
 }
 
 function base64ToUint8Array(base64: string): Uint8Array {
   const binaryString = atob(base64)
-  const bytes = new Uint8Array(binaryString.length)
-  for (let i = 0; i < binaryString.length; i++) {
+  const len = binaryString.length
+  const bytes = new Uint8Array(len)
+  for (let i = 0; i < len; i++) {
     bytes[i] = binaryString.charCodeAt(i)
   }
   return bytes
@@ -90,7 +88,9 @@ class AudioStreamer {
   public analyserNode: AnalyserNode
   private isPlaying: boolean = false
   public onPlayChange?: (isPlaying: boolean) => void
-  private activeSources: AudioBufferSourceNode[] = []
+  private activeSources: Set<AudioBufferSourceNode> = new Set()
+  private stopTimeout: ReturnType<typeof setTimeout> | null = null
+  private drainInterval: ReturnType<typeof setInterval> | null = null
 
   constructor(context: AudioContext) {
     this.context = context
@@ -100,6 +100,10 @@ class AudioStreamer {
 
     this.gainNode.connect(this.analyserNode)
     this.analyserNode.connect(this.context.destination)
+  }
+
+  public getIsPlaying(): boolean {
+    return this.isPlaying
   }
 
   addPCM16(chunk: Uint8Array) {
@@ -133,7 +137,12 @@ class AudioStreamer {
 
     source.start(this.scheduledTime)
     this.scheduledTime += audioBuffer.duration
-    this.activeSources.push(source)
+    this.activeSources.add(source)
+
+    if (this.stopTimeout) {
+      clearTimeout(this.stopTimeout)
+      this.stopTimeout = null
+    }
 
     if (!this.isPlaying) {
       this.isPlaying = true
@@ -141,27 +150,44 @@ class AudioStreamer {
     }
 
     source.onended = () => {
-      this.activeSources = this.activeSources.filter((s) => s !== source)
-      if (this.context.currentTime >= this.scheduledTime - 0.08) {
-        this.isPlaying = false
-        this.onPlayChange?.(false)
+      this.activeSources.delete(source)
+      if (this.activeSources.size === 0 || this.context.currentTime >= this.scheduledTime - 0.08) {
+        if (this.stopTimeout) clearTimeout(this.stopTimeout)
+        // 250ms debounce grace window so consecutive chunks don't cause jitter
+        this.stopTimeout = setTimeout(() => {
+          if (this.activeSources.size === 0 || this.context.currentTime >= this.scheduledTime - 0.05) {
+            this.isPlaying = false
+            this.onPlayChange?.(false)
+          }
+        }, 250)
       }
     }
   }
 
-  waitForDrain(timeoutMs: number = 15000): Promise<void> {
+  waitForDrain(timeoutMs: number = 8000): Promise<void> {
     return new Promise((resolve) => {
-      if (!this.isPlaying && this.activeSources.length === 0) {
+      if (this.drainInterval) {
+        clearInterval(this.drainInterval)
+        this.drainInterval = null
+      }
+
+      if (!this.isPlaying && this.activeSources.size === 0) {
         return resolve()
       }
 
       const startTime = Date.now()
-      const checkInterval = setInterval(() => {
-        const hasFinishedPlayback = !this.isPlaying || this.context.currentTime >= this.scheduledTime - 0.05
+      this.drainInterval = setInterval(() => {
+        const hasFinishedPlayback =
+          !this.isPlaying ||
+          this.activeSources.size === 0 ||
+          this.context.currentTime >= this.scheduledTime - 0.05
         const isTimedOut = Date.now() - startTime > timeoutMs
 
         if (hasFinishedPlayback || isTimedOut) {
-          clearInterval(checkInterval)
+          if (this.drainInterval) {
+            clearInterval(this.drainInterval)
+            this.drainInterval = null
+          }
           this.isPlaying = false
           this.onPlayChange?.(false)
           resolve()
@@ -171,13 +197,21 @@ class AudioStreamer {
   }
 
   stop() {
+    if (this.stopTimeout) {
+      clearTimeout(this.stopTimeout)
+      this.stopTimeout = null
+    }
+    if (this.drainInterval) {
+      clearInterval(this.drainInterval)
+      this.drainInterval = null
+    }
     this.scheduledTime = 0
     this.activeSources.forEach((s) => {
       try {
         s.stop()
       } catch {}
     })
-    this.activeSources = []
+    this.activeSources.clear()
     this.isPlaying = false
     this.onPlayChange?.(false)
   }
@@ -204,9 +238,6 @@ export function useVoiceSession(
     userTranscript: '',
     aiTranscript: '',
     sessionCompleted: null,
-    micVolume: 0,
-    aiVolume: 0,
-    frequencyData: Array(16).fill(0),
     isDrainingAudio: false,
   })
 
@@ -216,11 +247,15 @@ export function useVoiceSession(
   const micStreamRef = useRef<MediaStream | null>(null)
   const micAnalyserRef = useRef<AnalyserNode | null>(null)
   const scriptNodeRef = useRef<ScriptProcessorNode | null>(null)
+  const workletNodeRef = useRef<AudioWorkletNode | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const animFrameRef = useRef<number | null>(null)
+  const vadIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const userSpeakingHangoverRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isUserSpeakingRef = useRef(false)
   const isConnectingRef = useRef(false)
+  const sessionCompletedRef = useRef(false)
 
-  // Timer: increment session time
+  // Timer: increment session time once connected
   useEffect(() => {
     if (state.isConnected) {
       timerRef.current = setInterval(() => {
@@ -234,7 +269,7 @@ export function useVoiceSession(
     }
   }, [state.isConnected])
 
-  // Clean up resources on unmount
+  // Clean up all resources on unmount
   useEffect(() => {
     return () => {
       disconnect()
@@ -244,10 +279,20 @@ export function useVoiceSession(
   // Disconnect cleanly
   const disconnect = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current)
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
+    if (vadIntervalRef.current) clearInterval(vadIntervalRef.current)
+    if (userSpeakingHangoverRef.current) clearTimeout(userSpeakingHangoverRef.current)
+
+    if (workletNodeRef.current) {
+      try {
+        workletNodeRef.current.port.onmessage = null
+        workletNodeRef.current.disconnect()
+      } catch {}
+      workletNodeRef.current = null
+    }
 
     if (scriptNodeRef.current) {
       try {
+        scriptNodeRef.current.onaudioprocess = null
         scriptNodeRef.current.disconnect()
       } catch {}
       scriptNodeRef.current = null
@@ -274,10 +319,18 @@ export function useVoiceSession(
 
     if (wsRef.current) {
       try {
+        wsRef.current.onopen = null
+        wsRef.current.onmessage = null
+        wsRef.current.onerror = null
+        wsRef.current.onclose = null
         wsRef.current.close(1000, 'User left')
       } catch {}
       wsRef.current = null
     }
+
+    isUserSpeakingRef.current = false
+    isConnectingRef.current = false
+    sessionCompletedRef.current = false
 
     setState((prev) => ({
       ...prev,
@@ -285,56 +338,88 @@ export function useVoiceSession(
       isAiSpeaking: false,
       isUserSpeaking: false,
       connectionStatus: 'disconnected',
-      micVolume: 0,
-      aiVolume: 0,
-      frequencyData: Array(16).fill(0),
     }))
-    isConnectingRef.current = false
   }, [])
 
-  // Frequency visualizer loop
-  const startVisualizerLoop = useCallback(() => {
-    const updateFrequencies = () => {
-      let bands: number[] = Array(16).fill(0)
-      let currentMicVol = 0
-      let currentAiVol = 0
-
-      // Read from AI analyser if AI is speaking
-      if (audioStreamerRef.current && state.isAiSpeaking) {
-        const analyser = audioStreamerRef.current.analyserNode
-        const data = new Uint8Array(analyser.frequencyBinCount)
-        analyser.getByteFrequencyData(data)
-        for (let i = 0; i < 16; i++) {
-          const idx = Math.floor((i / 16) * data.length)
-          bands[i] = data[idx] / 255
-        }
-        currentAiVol = bands.reduce((a, b) => a + b, 0) / 16
-      }
-      // Read from Mic analyser if user is speaking
-      else if (micAnalyserRef.current) {
-        const analyser = micAnalyserRef.current
-        const data = new Uint8Array(analyser.frequencyBinCount)
-        analyser.getByteFrequencyData(data)
-        for (let i = 0; i < 16; i++) {
-          const idx = Math.floor((i / 16) * data.length)
-          bands[i] = data[idx] / 255
-        }
-        currentMicVol = bands.reduce((a, b) => a + b, 0) / 16
-      }
-
-      setState((prev) => ({
-        ...prev,
-        frequencyData: bands,
-        micVolume: currentMicVol,
-        aiVolume: currentAiVol,
-        isUserSpeaking: currentMicVol > 0.05,
-      }))
-
-      animFrameRef.current = requestAnimationFrame(updateFrequencies)
+  // Voice Activity Detection (VAD): checked at a low 10Hz frequency to save CPU
+  // Only updates React state when speaking state actually transitions
+  useEffect(() => {
+    if (!state.isConnected) {
+      if (vadIntervalRef.current) clearInterval(vadIntervalRef.current)
+      return
     }
 
-    animFrameRef.current = requestAnimationFrame(updateFrequencies)
-  }, [state.isAiSpeaking])
+    vadIntervalRef.current = setInterval(() => {
+      if (!micAnalyserRef.current) return
+
+      // If AI is actively speaking through speakers, suppress user speaking detection to avoid echo
+      if (audioStreamerRef.current?.getIsPlaying()) {
+        if (isUserSpeakingRef.current) {
+          isUserSpeakingRef.current = false
+          setState((prev) => ({ ...prev, isUserSpeaking: false }))
+        }
+        return
+      }
+
+      const analyser = micAnalyserRef.current
+      const data = new Uint8Array(analyser.frequencyBinCount)
+      analyser.getByteFrequencyData(data)
+      let sum = 0
+      for (let i = 0; i < data.length; i++) {
+        sum += data[i]
+      }
+      const avg = sum / (data.length * 255)
+
+      if (avg > 0.06) {
+        if (userSpeakingHangoverRef.current) {
+          clearTimeout(userSpeakingHangoverRef.current)
+          userSpeakingHangoverRef.current = null
+        }
+        if (!isUserSpeakingRef.current) {
+          isUserSpeakingRef.current = true
+          setState((prev) => ({ ...prev, isUserSpeaking: true }))
+        }
+      } else if (isUserSpeakingRef.current && !userSpeakingHangoverRef.current) {
+        // 350ms hangover before declaring user finished speaking
+        userSpeakingHangoverRef.current = setTimeout(() => {
+          isUserSpeakingRef.current = false
+          userSpeakingHangoverRef.current = null
+          setState((prev) => ({ ...prev, isUserSpeaking: false }))
+        }, 350)
+      }
+    }, 100)
+
+    return () => {
+      if (vadIntervalRef.current) clearInterval(vadIntervalRef.current)
+      if (userSpeakingHangoverRef.current) clearTimeout(userSpeakingHangoverRef.current)
+    }
+  }, [state.isConnected])
+
+  // Frequency bands reader for visualizer (reads on-demand, zero React re-renders)
+  const getFrequencyData = useCallback((): number[] => {
+    const bands = new Array(16).fill(0)
+    if (audioStreamerRef.current && audioStreamerRef.current.getIsPlaying()) {
+      const analyser = audioStreamerRef.current.analyserNode
+      const data = new Uint8Array(analyser.frequencyBinCount)
+      analyser.getByteFrequencyData(data)
+      for (let i = 0; i < 16; i++) {
+        const idx = Math.floor((i / 16) * data.length)
+        bands[i] = data[idx] / 255
+      }
+      return bands
+    }
+    if (micAnalyserRef.current && isUserSpeakingRef.current) {
+      const analyser = micAnalyserRef.current
+      const data = new Uint8Array(analyser.frequencyBinCount)
+      analyser.getByteFrequencyData(data)
+      for (let i = 0; i < 16; i++) {
+        const idx = Math.floor((i / 16) * data.length)
+        bands[i] = data[idx] / 255
+      }
+      return bands
+    }
+    return bands
+  }, [])
 
   // Connect to backend WebSocket proxy
   const connect = useCallback(async () => {
@@ -368,7 +453,7 @@ export function useVoiceSession(
       // 2. Initialise AudioStreamer
       const streamer = new AudioStreamer(audioCtx)
       streamer.onPlayChange = (isPlaying) => {
-        setState((prev) => ({ ...prev, isAiSpeaking: isPlaying }))
+        setState((prev) => (prev.isAiSpeaking === isPlaying ? prev : { ...prev, isAiSpeaking: isPlaying }))
       }
       audioStreamerRef.current = streamer
 
@@ -395,6 +480,7 @@ export function useVoiceSession(
         await audioCtx.audioWorklet.addModule('/audioWorklet.js')
         const workletNode = new AudioWorkletNode(audioCtx, 'audio-capture-processor')
         micSource.connect(workletNode)
+        workletNodeRef.current = workletNode
 
         workletNode.port.onmessage = (event) => {
           if (event.data.type === 'audio_data' && wsRef.current?.readyState === WebSocket.OPEN) {
@@ -435,9 +521,6 @@ export function useVoiceSession(
         }
       }
 
-      // Start frequency visualizer
-      startVisualizerLoop()
-
       // 5. Connect WebSocket to backend proxy
       const token = localStorage.getItem('cloop_token') || ''
       const baseUrl = getWsUrl()
@@ -472,12 +555,12 @@ export function useVoiceSession(
 
           // Live tutor transcript
           if (msg.type === 'ai_transcript' && msg.text) {
-            setState((prev) => ({ ...prev, aiTranscript: msg.text || '' }))
+            setState((prev) => (prev.aiTranscript === msg.text ? prev : { ...prev, aiTranscript: msg.text || '' }))
           }
 
           // Live user transcript
           if (msg.type === 'user_live_transcript' && msg.text) {
-            setState((prev) => ({ ...prev, userTranscript: msg.text || '' }))
+            setState((prev) => (prev.userTranscript === msg.text ? prev : { ...prev, userTranscript: msg.text || '' }))
           }
 
           // Turn complete
@@ -498,17 +581,20 @@ export function useVoiceSession(
 
           // Session complete (Tutor ended session or user finished)
           if (msg.type === 'session_complete' || msg.type === 'end_session' || msg.type === 'session_ended') {
-            console.log('🎉 [Voice Hook] Session complete received!', msg)
-            setState((prev) => ({
-              ...prev,
-              sessionCompleted: {
-                sessionId: msg.sessionId || sessionId,
-                summary: msg.summary || '',
-                learnerDidWell: msg.learnerDidWell || '',
-                oneThingToFix: msg.oneThingToFix || '',
-                durationSeconds: msg.durationSeconds || prev.sessionTime,
-              },
-            }))
+            if (!sessionCompletedRef.current) {
+              sessionCompletedRef.current = true
+              console.log('🎉 [Voice Hook] Session complete received!', msg)
+              setState((prev) => ({
+                ...prev,
+                sessionCompleted: {
+                  sessionId: msg.sessionId || sessionId,
+                  summary: msg.summary || '',
+                  learnerDidWell: msg.learnerDidWell || '',
+                  oneThingToFix: msg.oneThingToFix || '',
+                  durationSeconds: msg.durationSeconds || prev.sessionTime,
+                },
+              }))
+            }
           }
 
           // Error from backend
@@ -549,7 +635,7 @@ export function useVoiceSession(
       }))
       isConnectingRef.current = false
     }
-  }, [sessionId, trackKey, chapterKey, mode, startVisualizerLoop])
+  }, [sessionId, trackKey, chapterKey, mode])
 
   // Trigger early wrap up
   const endSession = useCallback(() => {
@@ -560,11 +646,14 @@ export function useVoiceSession(
   }, [])
 
   // Wait for queued AI audio buffers to drain completely so AI speech is never cut off
-  const waitForAudioDrain = useCallback(async (timeoutMs: number = 15000): Promise<void> => {
+  const waitForAudioDrain = useCallback(async (timeoutMs: number = 8000): Promise<void> => {
     if (audioStreamerRef.current) {
       setState((prev) => ({ ...prev, isDrainingAudio: true }))
-      await audioStreamerRef.current.waitForDrain(timeoutMs)
-      setState((prev) => ({ ...prev, isDrainingAudio: false }))
+      try {
+        await audioStreamerRef.current.waitForDrain(timeoutMs)
+      } finally {
+        setState((prev) => ({ ...prev, isDrainingAudio: false }))
+      }
     }
   }, [])
 
@@ -574,5 +663,6 @@ export function useVoiceSession(
     disconnect,
     endSession,
     waitForAudioDrain,
+    getFrequencyData,
   }
 }
