@@ -46,10 +46,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               isActive
                 ? "bg-[#13221b] text-white border-l-4 border-[#34d399] shadow-xs"
-                : "text-[#8ea096] hover:bg-[#111c16] hover:text-white"
+                : "text-white/80 hover:bg-[#111c16] hover:text-white"
             }`}
           >
-            <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-[#34d399]" : "text-[#62776d]"}`} />
+            <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-[#34d399]" : "text-white/60"}`} />
             <span className="truncate">{item.title}</span>
           </Link>
         );
@@ -65,7 +65,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
         </div>
         <div className="truncate flex-1 min-w-0">
           <span className="block text-xs font-bold text-white truncate">{user?.name || "vivek"}</span>
-          <span className="block text-[10px] text-[#768a7f] truncate">{user?.email || "learner@cloopapp.com"}</span>
+          <span className="block text-[10px] text-white/70 truncate">{user?.email || "learner@cloopapp.com"}</span>
         </div>
       </div>
 

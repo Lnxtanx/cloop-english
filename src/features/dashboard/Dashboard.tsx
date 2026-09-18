@@ -46,17 +46,17 @@ export const Dashboard: React.FC = () => {
                 <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight group-hover:text-[#34d399] transition-colors flex items-center gap-2">
                   Practice Spoken English
                 </h2>
-                <p className="text-sm text-[#8ea096] font-medium mt-2 leading-relaxed">
+                <p className="text-sm text-white font-normal mt-2 leading-relaxed">
                   Engage in real-time spoken conversations with your AI voice coach. Practice job interviews, everyday chats, and improve pronunciation.
                 </p>
               </div>
 
               <div className="space-y-2 pt-2">
-                <div className="flex items-center gap-2 text-xs text-[#a0b5a9]">
+                <div className="flex items-center gap-2 text-xs text-white">
                   <Volume2 className="w-4 h-4 text-[#34d399]" />
                   <span>Real-time voice dialogue & feedback</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#a0b5a9]">
+                <div className="flex items-center gap-2 text-xs text-white">
                   <Sparkles className="w-4 h-4 text-[#34d399]" />
                   <span>Situational roleplays & pronunciation coaching</span>
                 </div>
@@ -90,17 +90,17 @@ export const Dashboard: React.FC = () => {
                 <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight group-hover:text-cyan-400 transition-colors flex items-center gap-2">
                   Practice Written English
                 </h2>
-                <p className="text-sm text-[#8ea096] font-medium mt-2 leading-relaxed">
+                <p className="text-sm text-white font-normal mt-2 leading-relaxed">
                   Interactive writing exercises, scenario-based chat tutor, grammar corrections, and academic curriculum modules.
                 </p>
               </div>
 
               <div className="space-y-2 pt-2">
-                <div className="flex items-center gap-2 text-xs text-[#a0b5a9]">
+                <div className="flex items-center gap-2 text-xs text-white">
                   <PenLine className="w-4 h-4 text-cyan-400" />
                   <span>Sentence construction & writing drills</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#a0b5a9]">
+                <div className="flex items-center gap-2 text-xs text-white">
                   <Sparkles className="w-4 h-4 text-cyan-400" />
                   <span>AI tutor guidance & instant grammar fixes</span>
                 </div>
