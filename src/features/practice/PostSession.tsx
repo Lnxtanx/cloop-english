@@ -157,6 +157,25 @@ export const PostSession: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Full Session Audio Recording */}
+          {session?.audio_url && (
+            <div className="pt-3 border-t border-[#1e2f25] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-300 flex items-center gap-2">
+                  <Volume2 className="w-4 h-4 text-[#34d399]" /> Full Conversation Recording
+                </span>
+                <span className="text-[11px] text-[#8ea096]">S3 Audio</span>
+              </div>
+              <audio
+                controls
+                src={session.audio_url}
+                className="w-full h-10 rounded-xl outline-none"
+              >
+                Your browser does not support audio playback.
+              </audio>
+            </div>
+          )}
         </div>
 
         {/* 2. Three-Tier Ranked Error List */}
