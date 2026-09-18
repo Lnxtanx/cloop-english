@@ -198,13 +198,13 @@ export const VoiceSessionView: React.FC = () => {
     <DashboardLayout 
       title={track?.name || 'Voice Practice'} 
       hideBottomNav={true}
-      mainClassName="flex-1 p-3.5 sm:p-6 md:p-8 flex flex-col justify-between overflow-hidden bg-[#0e1612]"
+      mainClassName="flex-1 p-2 sm:p-4 md:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#0e1612]"
     >
-      <div className="flex-1 flex flex-col justify-between max-w-2xl mx-auto w-full relative z-10 py-1 sm:py-2">
+      <div className="flex-1 flex flex-col justify-between max-w-2xl mx-auto w-full relative z-10 min-h-[calc(100dvh-4.5rem)] sm:min-h-[calc(100dvh-5rem)]">
         
         {/* Glow backdrop behind visualizer */}
         <div
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[550px] h-[350px] sm:h-[550px] rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
+          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
             voice.isAiSpeaking
               ? 'bg-emerald-500/15 scale-125'
               : voice.isUserSpeaking
@@ -242,26 +242,26 @@ export const VoiceSessionView: React.FC = () => {
           </button>
         </div>
 
-        {/* Center: Dynamic Animated Waveform Visualizer */}
-        <div className="flex-1 flex flex-col items-center justify-center space-y-5 sm:space-y-8 z-10 py-3 sm:py-6 min-h-0">
+        {/* Center: Dynamic Animated Waveform Visualizer & Status */}
+        <div className="flex-1 flex flex-col items-center justify-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-4 min-h-0">
           
           {/* Main Visualizer Stage */}
-          <div className="relative flex items-center justify-center w-48 h-48 sm:w-64 sm:h-64">
+          <div className="relative flex items-center justify-center w-40 h-40 sm:w-52 sm:h-52 shrink-0">
             
             {/* Ambient pulsating rings */}
             <div
               className={`absolute rounded-full transition-all duration-500 pointer-events-none ${
                 voice.isAiSpeaking
-                  ? 'w-44 h-44 sm:w-60 sm:h-60 bg-emerald-500/20 animate-ping'
+                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-emerald-500/20 animate-ping'
                   : voice.isUserSpeaking
-                  ? 'w-44 h-44 sm:w-60 sm:h-60 bg-[#34d399]/25 animate-ping'
-                  : 'w-36 h-36 sm:w-48 sm:h-48 bg-white/5'
+                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-[#34d399]/25 animate-ping'
+                  : 'w-32 h-32 sm:w-40 sm:h-40 bg-white/5'
               }`}
             />
 
             {/* Glowing Core Sphere */}
             <div
-              className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all duration-300 z-10 ${
+              className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all duration-300 z-10 ${
                 voice.isAiSpeaking
                   ? 'bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 shadow-emerald-500/50 scale-105'
                   : voice.isUserSpeaking
@@ -270,11 +270,11 @@ export const VoiceSessionView: React.FC = () => {
               }`}
             >
               {isInitializing || voice.connectionStatus === 'connecting' ? (
-                <Loader2 className="w-7 h-7 sm:w-9 sm:h-9 text-white animate-spin" />
+                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 text-white animate-spin" />
               ) : voice.isAiSpeaking ? (
-                <Volume2 className="w-7 h-7 sm:w-9 sm:h-9 text-white animate-pulse" />
+                <Volume2 className="w-6 h-6 sm:w-8 sm:h-8 text-white animate-pulse" />
               ) : (
-                <Mic className={`w-7 h-7 sm:w-9 sm:h-9 ${voice.isUserSpeaking ? 'text-[#063321]' : 'text-zinc-400'}`} />
+                <Mic className={`w-6 h-6 sm:w-8 sm:h-8 ${voice.isUserSpeaking ? 'text-[#063321]' : 'text-zinc-400'}`} />
               )}
             </div>
 
@@ -287,8 +287,8 @@ export const VoiceSessionView: React.FC = () => {
           </div>
 
           {/* Clean Status Pill */}
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#14201a] border border-[#1e2f25] text-xs font-bold tracking-wide">
+          <div className="text-center shrink-0">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#14201a] border border-[#1e2f25] text-xs font-bold tracking-wide">
               <span
                 className={`w-2 h-2 rounded-full ${
                   voice.isAiSpeaking
@@ -312,10 +312,10 @@ export const VoiceSessionView: React.FC = () => {
             </div>
           </div>
 
-          {/* Clean Subtitle Pill */}
+          {/* Clean Subtitle Pill (Bounded height with auto-scroll so it never pushes the bottom button) */}
           {showSubtitles && (
-            <div className="w-full max-w-lg min-h-[50px] bg-[#14201a]/90 border border-[#1e2f25] rounded-2xl px-5 py-3 text-center flex items-center justify-center shadow-md">
-              <p className="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed">
+            <div className="w-full max-w-lg min-h-[48px] max-h-24 sm:max-h-28 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-4 py-2.5 text-center flex items-center justify-center shadow-md shrink-0">
+              <p className="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed break-words">
                 {voice.isAiSpeaking
                   ? voice.aiTranscript || '...'
                   : voice.userTranscript
@@ -327,12 +327,13 @@ export const VoiceSessionView: React.FC = () => {
 
         </div>
 
-        {/* Bottom Control Bar */}
-        <div className="max-w-md mx-auto w-full flex items-center justify-center gap-4 z-10 shrink-0 pb-2">
+        {/* Bottom Control Bar - ALWAYS PINNED & FULLY VISIBLE */}
+        <div className="max-w-md mx-auto w-full flex items-center justify-center gap-4 z-30 shrink-0 sticky bottom-0 pt-2 pb-3 bg-gradient-to-t from-[#0e1612] via-[#0e1612]/95 to-transparent">
           {/* End Call / Finish */}
           <button
+            type="button"
             onClick={handleEndCall}
-            className="px-8 h-12 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-xl shadow-red-950/40 transition-all cursor-pointer"
+            className="px-8 h-12 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-xl shadow-red-950/40 transition-all cursor-pointer select-none"
           >
             <PhoneOff className="w-4 h-4" />
             <span>Finish Practice</span>
