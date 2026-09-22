@@ -7,6 +7,7 @@ export interface User {
   targetGoal?: string;
   fluencyLevel?: string;
   avatar?: string;
+  preferred_language?: string;
 }
 
 export interface AuthResponse {

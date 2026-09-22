@@ -312,15 +312,11 @@ export const VoiceSessionView: React.FC = () => {
             </div>
           </div>
 
-          {/* Clean Subtitle Pill (Bounded height with auto-scroll so it never pushes the bottom button) */}
+          {/* Clean Subtitle Pill - AI Spoken Prompt ONLY (Larger font, user speech hidden) */}
           {showSubtitles && (
-            <div className="w-full max-w-lg min-h-[48px] max-h-24 sm:max-h-28 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-4 py-2.5 text-center flex items-center justify-center shadow-md shrink-0">
-              <p className="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed break-words">
-                {voice.isAiSpeaking
-                  ? voice.aiTranscript || '...'
-                  : voice.userTranscript
-                  ? `"${voice.userTranscript}"`
-                  : 'Speak into your microphone to practice...'}
+            <div className="w-full max-w-xl min-h-[56px] max-h-28 sm:max-h-32 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-5 py-3 text-center flex items-center justify-center shadow-md shrink-0">
+              <p className="text-sm sm:text-base md:text-lg font-semibold text-emerald-300 leading-snug break-words">
+                {voice.aiTranscript || 'Cloop is preparing your practice scenario...'}
               </p>
             </div>
           )}

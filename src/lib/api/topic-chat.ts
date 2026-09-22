@@ -68,8 +68,16 @@ export interface SendMessageResponse {
   aiMessages?: TopicChatMessage[];
 }
 
-export async function fetchEnglishChatMessages(topicId: number | string): Promise<TopicChatResponse> {
-  const response = await fetchWithAuth(`/english/chat/messages?topicId=${topicId}`);
+export async function fetchEnglishChatMessages(
+  topicId: number | string,
+  params?: { trackKey?: string | null; chapterKey?: string | null }
+): Promise<TopicChatResponse> {
+  const query = new URLSearchParams();
+  if (topicId) query.set("topicId", String(topicId));
+  if (params?.trackKey) query.set("trackKey", params.trackKey);
+  if (params?.chapterKey) query.set("chapterKey", params.chapterKey);
+
+  const response = await fetchWithAuth(`/english/chat/messages?${query.toString()}`);
   if (!response.ok) {
     throw new Error("Failed to load topic chat messages.");
   }
@@ -78,7 +86,13 @@ export async function fetchEnglishChatMessages(topicId: number | string): Promis
 
 export async function sendEnglishChatMessage(
   topicId: number | string,
-  payload: { message: string; session_time_seconds?: number; voice_enabled?: boolean }
+  payload: {
+    message: string;
+    trackKey?: string | null;
+    chapterKey?: string | null;
+    session_time_seconds?: number;
+    voice_enabled?: boolean;
+  }
 ): Promise<SendMessageResponse> {
   const response = await fetchWithAuth("/english/chat/message", {
     method: "POST",
@@ -89,3 +103,18 @@ export async function sendEnglishChatMessage(
   }
   return await response.json();
 }
+
+export async function translateTopicMessage(
+  text: string,
+  targetLanguage: string = "Hindi"
+): Promise<{ translatedText: string; targetLanguage: string }> {
+  const response = await fetchWithAuth("/english/chat/translate", {
+    method: "POST",
+    body: JSON.stringify({ text, targetLanguage }),
+  });
+  if (!response.ok) {
+    throw new Error("Translation failed.");
+  }
+  return await response.json();
+}
+

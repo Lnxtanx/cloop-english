@@ -12,10 +12,13 @@ export const Profile: React.FC = () => {
     user?.targetGoal || "Business & Professional English"
   );
   const [fluencyLevel, setFluencyLevel] = useState("B2 Upper Intermediate");
+  const [preferredLanguage, setPreferredLanguage] = useState(
+    user?.preferred_language || "Hindi"
+  );
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const updatedUser = { ...user, name, targetGoal, fluencyLevel };
+    const updatedUser = { ...user, name, targetGoal, fluencyLevel, preferred_language: preferredLanguage };
     localStorage.setItem("cloop_user", JSON.stringify(updatedUser));
     toast.success("Profile preferences saved!");
   };
@@ -126,6 +129,36 @@ export const Profile: React.FC = () => {
                 <option value="C1 Advanced Fluency" className="bg-[#101914] text-white">
                   C1 Advanced Fluency
                 </option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
+                Preferred Native Language (for Chat Translations)
+              </label>
+              <select
+                value={preferredLanguage}
+                onChange={(e) => setPreferredLanguage(e.target.value)}
+                className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all cursor-pointer"
+              >
+                <option value="Hindi" className="bg-[#101914] text-white">Hindi (हिन्दी)</option>
+                <option value="Spanish" className="bg-[#101914] text-white">Spanish (Español)</option>
+                <option value="French" className="bg-[#101914] text-white">French (Français)</option>
+                <option value="German" className="bg-[#101914] text-white">German (Deutsch)</option>
+                <option value="Arabic" className="bg-[#101914] text-white">Arabic (العربية)</option>
+                <option value="Bengali" className="bg-[#101914] text-white">Bengali (বাংলা)</option>
+                <option value="Telugu" className="bg-[#101914] text-white">Telugu (తెలుగు)</option>
+                <option value="Marathi" className="bg-[#101914] text-white">Marathi (मराठी)</option>
+                <option value="Tamil" className="bg-[#101914] text-white">Tamil (தமிழ்)</option>
+                <option value="Gujarati" className="bg-[#101914] text-white">Gujarati (ગુજરાતી)</option>
+                <option value="Kannada" className="bg-[#101914] text-white">Kannada (ಕನ್ನಡ)</option>
+                <option value="Malayalam" className="bg-[#101914] text-white">Malayalam (മലയാളം)</option>
+                <option value="Punjabi" className="bg-[#101914] text-white">Punjabi (ਪੰਜਾਬੀ)</option>
+                <option value="Urdu" className="bg-[#101914] text-white">Urdu (اردو)</option>
+                <option value="Portuguese" className="bg-[#101914] text-white">Portuguese (Português)</option>
+                <option value="Russian" className="bg-[#101914] text-white">Russian (Русский)</option>
+                <option value="Japanese" className="bg-[#101914] text-white">Japanese (日本語)</option>
+                <option value="Chinese" className="bg-[#101914] text-white">Chinese (中文)</option>
               </select>
             </div>
 

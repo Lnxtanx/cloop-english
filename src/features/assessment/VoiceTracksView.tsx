@@ -92,7 +92,7 @@ export const VoiceTracksView: React.FC = () => {
                 {/* CTA Button */}
                 <div className="pt-6">
                   <button className="w-full bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold text-xs sm:text-sm h-11 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all group-hover:scale-[1.01] cursor-pointer">
-                    <Mic className="w-4 h-4 fill-current" /> Start Voice Track <ArrowRight className="w-4 h-4" />
+                    <Mic className="w-4 h-4 fill-current" /> Start Speaking <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>

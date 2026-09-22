@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ChevronLeft, Sparkles } from "lucide-react";
 import { signupUser } from "@/lib/api/auth";
 
-type QuestionType = "text" | "single-choice";
+type QuestionType = "text" | "single-choice" | "multi-choice";
 
 interface QuestionOption {
   label: string;
@@ -34,10 +34,11 @@ const QUESTIONS: Question[] = [
   },
   {
     key: "study_goal",
-    bot: "Nice to meet you! 🎓\n\nWhat is your primary English learning goal?",
+    bot: "Nice to meet you! 🎓\n\nWhat is your primary English learning goal? (Select one or more)",
     required: true,
-    type: "single-choice",
+    type: "multi-choice",
     options: [
+      { label: "🌟 All Topics (Complete Fluency)", value: "All Topics & Complete Fluency" },
       { label: "Business & Workplace English", value: "Business & Workplace English" },
       { label: "Everyday Social Conversations", value: "Everyday Social Conversations" },
       { label: "Job Interview Preparation", value: "Job Interview Preparation" },
@@ -81,11 +82,16 @@ export const Signup: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [hasCompleted, setHasCompleted] = useState(false);
   const [generatedGuestId, setGeneratedGuestId] = useState("");
+  const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const currentQuestion = QUESTIONS[currentIndex] || null;
+
+  useEffect(() => {
+    setSelectedValues([]);
+  }, [currentIndex]);
 
   useEffect(() => {
     setMessages([{ id: Date.now(), sender: "bot", text: QUESTIONS[0].bot }]);
@@ -138,6 +144,55 @@ export const Signup: React.FC = () => {
     setFormData((f) => ({ ...f, [currentQuestion.key]: option.value }));
     showNextQuestion(currentIndex + 1);
   };
+
+  const handleToggleOption = (val: string) => {
+    if (val === "All Topics & Complete Fluency") {
+      const allValues = currentQuestion?.options?.map((o) => o.value) || [];
+      if (selectedValues.length === allValues.length) {
+        setSelectedValues([]);
+      } else {
+        setSelectedValues(allValues);
+      }
+      return;
+    }
+
+    setSelectedValues((prev) => {
+      const withoutAll = prev.filter((v) => v !== "All Topics & Complete Fluency");
+      if (prev.includes(val)) {
+        return withoutAll.filter((v) => v !== val);
+      } else {
+        const next = [...withoutAll, val];
+        const regularOptions = currentQuestion?.options?.filter((o) => o.value !== "All Topics & Complete Fluency") || [];
+        if (next.length === regularOptions.length) {
+          return currentQuestion?.options?.map((o) => o.value) || next;
+        }
+        return next;
+      }
+    });
+  };
+
+  const handleMultiChoiceSubmit = (valuesToSubmit?: string[]) => {
+    const finalValues = valuesToSubmit || selectedValues;
+    if (!currentQuestion || isLoading || finalValues.length === 0) return;
+
+    const isAll =
+      finalValues.includes("All Topics & Complete Fluency") ||
+      finalValues.length >= (currentQuestion.options?.length || 1) - 1;
+
+    const displayLabel = isAll
+      ? "🌟 All Topics (Complete English Fluency)"
+      : finalValues.filter((v) => v !== "All Topics & Complete Fluency").join(", ");
+
+    const savedValue = isAll
+      ? "All Topics & Complete Fluency"
+      : finalValues.filter((v) => v !== "All Topics & Complete Fluency").join(", ");
+
+    addMessage({ id: Date.now() + 1, sender: "user", text: displayLabel });
+    setFormData((f) => ({ ...f, [currentQuestion.key]: savedValue }));
+    setSelectedValues([]);
+    showNextQuestion(currentIndex + 1);
+  };
+
 
   const submitSignup = async () => {
     setIsLoading(true);
@@ -325,6 +380,80 @@ export const Signup: React.FC = () => {
                 ))}
               </div>
             )}
+
+            {currentQuestion.type === "multi-choice" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-semibold text-[#8ea096]">
+                    Select one or multiple goals:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const allValues = currentQuestion.options?.map((o) => o.value) || [];
+                      if (selectedValues.length === allValues.length) {
+                        setSelectedValues([]);
+                      } else {
+                        setSelectedValues(allValues);
+                      }
+                    }}
+                    className="text-xs font-bold text-[#34d399] hover:text-[#6ee7b7] transition cursor-pointer"
+                  >
+                    {selectedValues.length === (currentQuestion.options?.length || 0)
+                      ? "Deselect All"
+                      : "Select All"}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2 justify-center max-h-[35vh] overflow-y-auto">
+                  {currentQuestion.options?.map((opt) => {
+                    const isSelected = selectedValues.includes(opt.value);
+                    const isAllPill = opt.value === "All Topics & Complete Fluency";
+
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => handleToggleOption(opt.value)}
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#173824] border-2 border-[#34d399] text-white shadow-sm"
+                            : isAllPill
+                            ? "bg-[#14201a] border border-amber-400/50 text-amber-300 hover:border-amber-400 hover:bg-[#1a2b22]"
+                            : "bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e]"
+                        }`}
+                        disabled={isLoading}
+                      >
+                        {isSelected && (
+                          <span className="w-4 h-4 rounded-full bg-[#34d399] text-[#063321] text-[10px] font-black flex items-center justify-center">
+                            ✓
+                          </span>
+                        )}
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Continue Button */}
+                <div className="flex justify-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMultiChoiceSubmit()}
+                    disabled={selectedValues.length === 0 || isLoading}
+                    className="px-6 py-2.5 rounded-xl bg-[#34d399] hover:bg-[#2ecc8f] disabled:opacity-30 disabled:cursor-not-allowed text-[#063321] font-extrabold text-xs flex items-center gap-2 shadow-md transition cursor-pointer"
+                  >
+                    <span>
+                      {selectedValues.length > 0
+                        ? `Continue with (${selectedValues.filter((v) => v !== "All Topics & Complete Fluency").length || selectedValues.length} selected)`
+                        : "Select at least 1 goal"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       )}
