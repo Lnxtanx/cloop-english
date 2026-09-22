@@ -706,11 +706,22 @@ export const EnglishTutorChat: React.FC = () => {
         trackKey,
         chapterKey,
         session_time_seconds: elapsed,
-        voice_enabled: isVoiceEnabled
-      });
+        voice_enabled: isVoiceEnabled,
+        completed_goal_ids: goals.filter((g) => g.is_completed).map((g) => g.id)
+      } as any);
 
       if (response.goals && response.goals.length > 0) {
-        setGoals(response.goals);
+        const newGoals = response.goals;
+        setGoals((prevGoals) => {
+          if (prevGoals.length === 0) return newGoals;
+          return prevGoals.map((g) => {
+            const updated = newGoals.find((rg: TopicGoal) => rg.id === g.id || rg.title === g.title);
+            return {
+              ...g,
+              is_completed: g.is_completed || (updated?.is_completed ?? false)
+            };
+          });
+        });
       }
 
       if (response.all_goals_completed || response.session_ended) {
