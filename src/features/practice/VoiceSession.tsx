@@ -312,12 +312,30 @@ export const VoiceSessionView: React.FC = () => {
             </div>
           </div>
 
-          {/* Clean Subtitle Pill - AI Spoken Prompt ONLY (Larger font, user speech hidden) */}
+          {/* Two-Box Live Transcript: AI (left) + User (right) */}
           {showSubtitles && (
-            <div className="w-full max-w-xl min-h-[56px] max-h-28 sm:max-h-32 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-5 py-3 text-center flex items-center justify-center shadow-md shrink-0">
-              <p className="text-sm sm:text-base md:text-lg font-semibold text-emerald-300 leading-snug break-words">
-                {voice.aiTranscript || 'Cloop is preparing your practice scenario...'}
-              </p>
+            <div className="w-full max-w-2xl grid grid-cols-2 gap-2.5 shrink-0">
+              {/* AI Transcript Box (Left) */}
+              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-4 py-3 shadow-md">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isAiSpeaking ? 'bg-emerald-400 animate-pulse' : 'bg-[#3a5546]'}`} />
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">Cloop</span>
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-emerald-300 leading-snug break-words">
+                  {voice.aiTranscript || 'Preparing your practice...'}
+                </p>
+              </div>
+
+              {/* User Transcript Box (Right) */}
+              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-[#181f1b]/95 border border-[#252f2a] rounded-2xl px-4 py-3 shadow-md">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isUserSpeaking ? 'bg-blue-400 animate-pulse' : 'bg-[#3a4550]'}`} />
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">You</span>
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-slate-300 leading-snug break-words">
+                  {voice.userTranscript || 'Start speaking...'}
+                </p>
+              </div>
             </div>
           )}
 
