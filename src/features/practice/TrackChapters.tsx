@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
@@ -11,8 +11,12 @@ import {
   PenLine,
   Volume2,
   Sparkles,
+  FileText,
+  UploadCloud,
 } from 'lucide-react'
 import { getTrack, ChapterDef } from '@/lib/course-catalog'
+import { InterviewResumeModal } from './InterviewResumeModal'
+import { getSavedResume, SavedResumeProfile } from '@/lib/api/voice-sessions'
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   Briefcase,
@@ -27,6 +31,19 @@ export const TrackChapters: React.FC = () => {
   const navigate = useNavigate()
 
   const track = getTrack(trackKey || '')
+
+  // Resume modal state (interview_prep track only)
+  const [resumeModalOpen, setResumeModalOpen] = useState(false)
+  const [selectedChapter, setSelectedChapter] = useState<ChapterDef | null>(null)
+  const [savedResume, setSavedResume] = useState<SavedResumeProfile | null>(null)
+
+  useEffect(() => {
+    if (trackKey === 'interview_prep') {
+      getSavedResume()
+        .then((res) => setSavedResume(res))
+        .catch(() => {})
+    }
+  }, [trackKey, resumeModalOpen])
 
   if (!track) {
     return (
@@ -74,6 +91,32 @@ export const TrackChapters: React.FC = () => {
                 <p className="text-xs sm:text-sm text-[#8ea096] font-normal leading-relaxed max-w-xl">
                   {track.subtitle}
                 </p>
+
+                {track.key === 'interview_prep' && (
+                  <div className="pt-2">
+                    <button
+                      onClick={() => {
+                        setSelectedChapter(track.chapters[0])
+                        setResumeModalOpen(true)
+                      }}
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#182c22] hover:bg-[#223d2f] text-xs font-bold text-[#34d399] border border-[#234332] transition cursor-pointer"
+                    >
+                      {savedResume ? (
+                        <>
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>
+                            CV Active: <strong className="text-white">{savedResume.targetRole || savedResume.data?.primary_role || savedResume.fileName}</strong> • Manage
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <UploadCloud className="w-3.5 h-3.5" />
+                          <span>Upload CV / Resume (Tailor Interviewer Questions)</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -95,7 +138,14 @@ export const TrackChapters: React.FC = () => {
             {track.chapters.map((chapter: ChapterDef, index: number) => (
               <div
                 key={chapter.key}
-                onClick={() => navigate(`/assessment/${track.key}/${chapter.key}`)}
+                onClick={() => {
+                  if (track.key === 'interview_prep') {
+                    setSelectedChapter(chapter)
+                    setResumeModalOpen(true)
+                  } else {
+                    navigate(`/assessment/${track.key}/${chapter.key}`)
+                  }
+                }}
                 className="group bg-[#14201a] border border-[#1e2f25] hover:border-[#2b4234] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-4">
@@ -139,9 +189,22 @@ export const TrackChapters: React.FC = () => {
           </div>
         </div>
 
+        {/* Interview CV Setup Modal */}
+        <InterviewResumeModal
+          isOpen={resumeModalOpen}
+          onClose={() => setResumeModalOpen(false)}
+          onProceed={(_resumeAttached) => {
+            setResumeModalOpen(false)
+            const targetChapter = selectedChapter || track.chapters[0]
+            navigate(`/assessment/${track.key}/${targetChapter.key}`)
+          }}
+          chapterTitle={selectedChapter?.title}
+        />
+
       </div>
     </DashboardLayout>
   )
 }
 
 export default TrackChapters
+

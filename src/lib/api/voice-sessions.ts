@@ -275,4 +275,89 @@ export async function getFluencyDashboardData(): Promise<FluencyDashboardModel |
   }
 }
 
+// ============================================================
+// RESUME CONTEXT TYPES & API CALLS
+// ============================================================
+
+export interface StructuredResumeData {
+  candidate_name?: string
+  primary_role?: string
+  target_role?: string
+  target_company?: string
+  years_of_experience?: string
+  top_skills?: string[]
+  key_projects_or_experience?: Array<{
+    title: string
+    company_or_context?: string
+    highlights?: string
+    tech_or_tools?: string
+  }>
+  education?: string
+  suggested_interview_questions?: string[]
+}
+
+export interface SavedResumeProfile {
+  fileName: string
+  fileSize: number
+  uploadedAt: string
+  targetRole?: string
+  targetCompany?: string
+  data: StructuredResumeData
+}
+
+/**
+ * Upload and parse resume in memory (strictly no S3/disk persistence of raw file)
+ */
+export async function uploadInterviewResume(
+  file: File,
+  targetRole?: string,
+  targetCompany?: string
+): Promise<{ success: boolean; message: string; resume: SavedResumeProfile }> {
+  const formData = new FormData()
+  formData.append('resume', file)
+  if (targetRole) formData.append('targetRole', targetRole)
+  if (targetCompany) formData.append('targetCompany', targetCompany)
+
+  const res = await fetchWithAuth('/learner-profile/resume', {
+    method: 'POST',
+    body: formData,
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.error || 'Failed to upload and analyze resume')
+  }
+
+  return res.json()
+}
+
+/**
+ * Fetch saved resume profile (if any)
+ */
+export async function getSavedResume(): Promise<SavedResumeProfile | null> {
+  try {
+    const res = await fetchWithAuth('/learner-profile/resume')
+    if (!res.ok) return null
+    const data = await res.json().catch(() => ({}))
+    return data.resume || null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Clear saved resume profile
+ */
+export async function deleteSavedResume(): Promise<boolean> {
+  try {
+    const res = await fetchWithAuth('/learner-profile/resume', {
+      method: 'DELETE',
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+
 

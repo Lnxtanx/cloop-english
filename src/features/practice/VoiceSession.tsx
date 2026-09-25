@@ -8,8 +8,9 @@ import {
   Loader2,
   ArrowLeft,
   MessageSquare,
+  Briefcase,
 } from 'lucide-react'
-import { createVoiceSession, type VoiceSession } from '@/lib/api/voice-sessions'
+import { createVoiceSession, getSavedResume, type VoiceSession, type SavedResumeProfile } from '@/lib/api/voice-sessions'
 import { loginUser } from '@/lib/api/auth'
 import { getTrack, getChapter } from '@/lib/course-catalog'
 import { useVoiceSession } from './hooks/useVoiceSession'
@@ -102,6 +103,7 @@ export const VoiceSessionView: React.FC = () => {
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   const [showSubtitles, setShowSubtitles] = useState(true)
+  const [resumeInfo, setResumeInfo] = useState<SavedResumeProfile | null>(null)
 
   const hasNavigatedRef = useRef(false)
 
@@ -111,6 +113,17 @@ export const VoiceSessionView: React.FC = () => {
     chapterKey || 'getting_ready',
     'practice'
   )
+
+  // Fetch resume info if on interview_prep
+  useEffect(() => {
+    if (trackKey === 'interview_prep') {
+      getSavedResume()
+        .then((res) => {
+          if (res) setResumeInfo(res)
+        })
+        .catch(() => {})
+    }
+  }, [trackKey])
 
   // 1. Refresh auth token if demo/mock, then create session
   useEffect(() => {
@@ -227,6 +240,12 @@ export const VoiceSessionView: React.FC = () => {
             <h2 className="text-xs sm:text-base font-bold text-white tracking-tight truncate">
               {chapter?.title || track?.name || 'Live Voice Practice'}
             </h2>
+            {trackKey === 'interview_prep' && resumeInfo && (
+              <p className="text-[10px] text-[#34d399] font-bold truncate flex items-center justify-center gap-1 mt-0.5">
+                <Briefcase className="w-3 h-3 inline-block" />
+                <span>Tailored to: {resumeInfo.targetRole || resumeInfo.data?.primary_role || 'Your CV'}</span>
+              </p>
+            )}
           </div>
 
           <button
