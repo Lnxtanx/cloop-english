@@ -1,5 +1,12 @@
 import { fetchWithAuth } from "./interceptors";
 
+/**
+ * Offline/demo login is opt-in only. Previously a failed network request silently
+ * stored a fake "demo-jwt-token-..." as the auth token, which looked logged in but
+ * made every authenticated endpoint return 401.
+ */
+const DEMO_MODE_ENABLED = import.meta.env.VITE_DEMO_MODE === "true";
+
 export interface User {
   id: string;
   name: string;
@@ -29,7 +36,10 @@ export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
     }
 
     const data = await response.json();
-    const token = data.token || "mock-token-" + Date.now();
+    const token = data.token;
+    if (!token) {
+      throw new Error("Login response did not include a token.");
+    }
     const user = data.user || { id: "u-1", name: emailOrPhone.split("@")[0], email: emailOrPhone, targetGoal: "English Fluency" };
 
     localStorage.setItem("cloop_token", token);
@@ -37,7 +47,7 @@ export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
 
     return { token, user };
   } catch (err: any) {
-    if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+    if (DEMO_MODE_ENABLED && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"))) {
       const demoUser: User = {
         id: "demo-user-1",
         name: emailOrPhone.split("@")[0] || "Learner",
@@ -83,7 +93,10 @@ export async function signupUser(userData: {
 
     const data = await response.json();
     const guestId = data.guestId || `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
-    const token = data.token || "demo-token-" + Date.now();
+    const token = data.token;
+    if (!token) {
+      throw new Error("Signup response did not include a token.");
+    }
     const user = data.user || { id: "u-new", name: userData.name, email: guestId, targetGoal: userData.study_goal };
 
     localStorage.setItem("cloop_token", token);
@@ -91,7 +104,7 @@ export async function signupUser(userData: {
 
     return { token, user, guestId };
   } catch (err: any) {
-    if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+    if (DEMO_MODE_ENABLED && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"))) {
       const guestId = `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
       const demoUser: User = {
         id: "demo-user-" + Date.now(),
