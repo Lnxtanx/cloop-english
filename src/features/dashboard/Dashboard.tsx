@@ -47,7 +47,7 @@ export const Dashboard: React.FC = () => {
                   Practice Spoken English
                 </h2>
                 <p className="text-sm text-white font-normal mt-2 leading-relaxed">
-                  Engage in real-time spoken conversations with your AI voice coach. Practice job interviews, everyday chats, and improve pronunciation.
+                  Choose between Gig Workers Work English (taught in your own language) and Graduate Career Coaching (CV interviews, workplace, meetings & presentations).
                 </p>
               </div>
 
@@ -91,7 +91,7 @@ export const Dashboard: React.FC = () => {
                   Practice Written English
                 </h2>
                 <p className="text-sm text-white font-normal mt-2 leading-relaxed">
-                  Interactive writing exercises, scenario-based chat tutor, grammar corrections, and academic curriculum modules.
+                  Interactive writing & roleplay chats tailored to Gig Worker job moments and Graduate career scenarios with live grammar diffs.
                 </p>
               </div>
 

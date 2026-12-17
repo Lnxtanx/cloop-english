@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import {
   uploadInterviewResume,
+  submitGraduateCvText,
   getSavedResume,
   deleteSavedResume,
   SavedResumeProfile,
@@ -40,7 +41,9 @@ export const InterviewResumeModal: React.FC<InterviewResumeModalProps> = ({
   const [showUploadForm, setShowUploadForm] = useState<boolean>(false)
 
   // Upload Form state
+  const [inputMode, setInputMode] = useState<'file' | 'text'>('file')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [cvText, setCvText] = useState<string>('')
   const [targetRole, setTargetRole] = useState<string>('')
   const [targetCompany, setTargetCompany] = useState<string>('')
   const [isParsing, setIsParsing] = useState<boolean>(false)
@@ -129,8 +132,28 @@ export const InterviewResumeModal: React.FC<InterviewResumeModalProps> = ({
     }
   }
 
-  // Submit and Parse
+  // Submit and Parse (File or Pasted CV Text)
   const handleUploadAndProceed = async () => {
+    if (inputMode === 'text') {
+      if (cvText.trim().length < 80) {
+        setErrorMessage('Please paste at least 80 characters of your CV or LinkedIn profile.')
+        return
+      }
+      try {
+        setIsParsing(true)
+        setErrorMessage('')
+        const result = await submitGraduateCvText(cvText.trim())
+        toast.success(`CV analysed! Best fit: ${result.cvProfile.target.role.replace(/_/g, ' ')}`)
+        onProceed(true)
+      } catch (err: any) {
+        setErrorMessage(err.message || 'Failed to parse CV text. Please try again.')
+        toast.error(err.message || 'Failed to parse CV text.')
+      } finally {
+        setIsParsing(false)
+      }
+      return
+    }
+
     if (!selectedFile) {
       setErrorMessage('Please choose a resume file to upload.')
       return
@@ -349,7 +372,29 @@ export const InterviewResumeModal: React.FC<InterviewResumeModalProps> = ({
                 </span>
               </div>
 
-              {/* Dropzone */}
+              {/* Mode Switcher: File vs Pasted CV Text */}
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#101914] border border-[#22362a]">
+                <button
+                  type="button"
+                  onClick={() => { setInputMode('file'); setErrorMessage('') }}
+                  className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    inputMode === 'file' ? 'bg-[#182c22] text-[#34d399]' : 'text-[#8ea096] hover:text-white'
+                  }`}
+                >
+                  Upload PDF / DOCX
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setInputMode('text'); setErrorMessage('') }}
+                  className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    inputMode === 'text' ? 'bg-[#182c22] text-[#34d399]' : 'text-[#8ea096] hover:text-white'
+                  }`}
+                >
+                  Paste CV / LinkedIn Text
+                </button>
+              </div>
+
+              {inputMode === 'file' ? (
               <div
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
@@ -403,6 +448,20 @@ export const InterviewResumeModal: React.FC<InterviewResumeModalProps> = ({
                   </div>
                 )}
               </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#8ea096]">
+                    Paste CV / Resume or LinkedIn Summary (min 80 chars)
+                  </label>
+                  <textarea
+                    rows={6}
+                    value={cvText}
+                    onChange={(e) => setCvText(e.target.value)}
+                    placeholder="Paste your degree, college, projects, internships, and skills here..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#101914] border border-[#22362a] text-xs text-white placeholder:text-[#526359] focus:outline-none focus:border-[#34d399] transition"
+                  />
+                </div>
+              )}
 
               {/* Optional Job Context Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -445,14 +504,14 @@ export const InterviewResumeModal: React.FC<InterviewResumeModalProps> = ({
               <div className="space-y-2.5 pt-2">
                 <button
                   onClick={handleUploadAndProceed}
-                  disabled={!selectedFile}
+                  disabled={inputMode === 'file' ? !selectedFile : cvText.trim().length < 80}
                   className={`w-full h-12 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-sm ${
-                    selectedFile
+                    (inputMode === 'file' ? selectedFile : cvText.trim().length >= 80)
                       ? 'bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321]'
                       : 'bg-[#182c22] text-[#5c7366] cursor-not-allowed border border-[#234332]'
                   }`}
                 >
-                  <Sparkles className="w-4 h-4" /> Analyze Resume & Start Interview
+                  <Sparkles className="w-4 h-4" /> Analyze CV & Save Profile
                 </button>
 
                 <div className="flex items-center justify-between pt-1">

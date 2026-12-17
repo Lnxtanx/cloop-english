@@ -49,6 +49,29 @@ export interface PostSessionMetrics {
   goalCompleted: boolean
 }
 
+export interface CourseEvaluation {
+  course: 'gig' | 'graduate'
+  role?: string
+  track?: string | null
+  level?: 'basic' | 'intermediate' | 'advanced'
+  lessonScore?: number | null
+  scores?: { content: number; structure: number; fluency: number; accuracy: number } | null
+  readiness?: Record<string, number | null>
+  levelUp?: { ready: boolean; next: string | null; missing: string[] }
+  languageStage?: number
+  mastered?: string[]
+  toReview?: string[]
+  soundsToPractise?: string[]
+  sentenceForToday?: string
+  totalMasteredCount?: number
+  speechMetrics?: {
+    words: number
+    wordsPerMinute: number | null
+    fillers: Record<string, number>
+    fillersPerMinute: number | null
+  }
+}
+
 export interface PostSessionResult {
   sessionId: number
   durationSeconds: number
@@ -57,6 +80,7 @@ export interface PostSessionResult {
   summary: string
   learnerDidWell: string
   oneThingToFix: string
+  courseEvaluation?: CourseEvaluation | null
   metrics?: PostSessionMetrics
   tiers: {
     fixFirst: SessionError[]
@@ -358,6 +382,178 @@ export async function deleteSavedResume(): Promise<boolean> {
     return false
   }
 }
+
+// ============================================================
+// TWO-COURSE ENGLISH CATALOG, CV TEXT & COURSE SETTINGS
+// ============================================================
+
+export interface GigSituationSummary {
+  key: string
+  title: string
+  sentencesCount: number
+  preview: string[]
+}
+
+export interface GigRoleCatalog {
+  key: string
+  name: string
+  learner: string
+  wordsCount: number
+  wordsSample: string[]
+  situations: GigSituationSummary[]
+}
+
+export interface GigProgress {
+  role: string
+  lessonsDone: number
+  mastered: string[]
+  toReview: string[]
+  soundsToPractise: string[]
+  sentenceForToday: string
+  lastSessionAt: string | null
+}
+
+export interface GraduateCvProfile {
+  name?: string
+  degree?: string
+  college?: string
+  graduationYear?: string
+  projects?: Array<{ title: string; summary: string }>
+  internships?: Array<{ org: string; role: string; summary: string }>
+  skills?: string[]
+  achievements?: string[]
+  gap?: string
+  target: { sector: string; role: string }
+  targetSource?: string
+  alternatives: Array<{ sector: string; role: string }>
+  summary?: string
+}
+
+export interface GraduateProgress {
+  level: 'basic' | 'intermediate' | 'advanced'
+  lessonsDone: number
+  mastered: string[]
+  attempts: Record<string, number>
+  toReview: string[]
+  history: any[]
+  languageStage: number
+  languageStageStreak: number
+}
+
+export interface GraduateCatalogData {
+  levels: Record<'basic' | 'intermediate' | 'advanced', { name: string; cefr: string; learner: string; speed: string }>
+  rotation: Record<'basic' | 'intermediate' | 'advanced', string[]>
+  tracks: Array<{ key: string; name: string; subtitle: string }>
+  sectors: Array<{
+    key: string
+    name: string
+    roles: Array<{
+      key: string
+      name: string
+      situationsCount: number
+      situations: Array<{ key: string; title: string; level: string }>
+    }>
+  }>
+  unitsByTrack: {
+    interview: Array<{ key: string; title: string; levels: string[]; kind: string }>
+    workplace: Record<string, Array<{ key: string; title: string }>>
+    meetings: Record<string, Array<{ key: string; title: string }>>
+    presentations: Record<string, Array<{ key: string; title: string; technique: string }>>
+  }
+}
+
+export interface EnglishCatalogResponse {
+  activeCourse: 'gig' | 'graduate'
+  secondLanguage: string | null
+  speechSpeed: string
+  gig: {
+    stats: {
+      coreUnits: number
+      coreWords: number
+      jobs: number
+      workMoments: number
+      jobSentences: number
+      firstWords: number
+      everydayReplies: number
+    }
+    roles: GigRoleCatalog[]
+    progress: GigProgress
+    nextPlan: {
+      role: string
+      roleName: string
+      situation?: { key: string; title: string }
+      newSentences: string[]
+      review: string[]
+    }
+  }
+  graduate: {
+    stats: {
+      sectors: number
+      roles: number
+      roleSituations: number
+    }
+    catalog: GraduateCatalogData
+    progress: GraduateProgress
+    cvProfile: GraduateCvProfile
+    readiness: Record<string, number | null>
+    levelUp: { ready: boolean; next: string | null; missing: string[] }
+    nextPlan: {
+      level: string
+      levelName: string
+      cefr: string
+      track: string
+      trackName: string
+      lessonNumber: number
+      target: { sector: string; role: string; sectorName: string; roleName: string }
+      items: Array<{ id: string; title: string }>
+    }
+  }
+}
+
+export async function getEnglishCatalog(): Promise<EnglishCatalogResponse> {
+  const res = await fetchWithAuth('/voice-sessions/catalog')
+  if (!res.ok) {
+    throw new Error('Failed to load English curriculum catalog')
+  }
+  return res.json()
+}
+
+export async function updateCourseSettings(payload: {
+  activeCourse?: 'gig' | 'graduate'
+  gigRole?: string
+  graduateLevel?: 'basic' | 'intermediate' | 'advanced'
+  graduateTarget?: { sector: string; role: string }
+  speechSpeed?: 'basic' | 'intermediate' | 'advanced'
+  promote?: boolean
+}): Promise<any> {
+  const res = await fetchWithAuth('/learner-profile/course', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.error || 'Failed to save course settings')
+  }
+  return res.json()
+}
+
+export async function submitGraduateCvText(
+  cvText: string,
+  target?: { sector: string; role: string }
+): Promise<{ success: boolean; cvProfile: GraduateCvProfile }> {
+  const res = await fetchWithAuth('/learner-profile/cv-text', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cvText, ...(target ? { target } : {}) }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.error || 'Failed to parse CV text')
+  }
+  return res.json()
+}
+
 
 
 

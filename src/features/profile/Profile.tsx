@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { getCurrentUser, logoutUser } from "@/lib/api/auth";
 import { SECOND_LANGUAGE_OPTIONS } from "@/lib/languages";
+import { getEnglishCatalog, updateCourseSettings } from "@/lib/api/voice-sessions";
 import { fetchWithAuth } from "@/lib/api/interceptors";
 import { Save, LogOut } from "lucide-react";
 import { toast } from "sonner";
@@ -10,29 +11,46 @@ export const Profile: React.FC = () => {
   const user = getCurrentUser();
   const [name, setName] = useState(user?.name || "vivek");
   const [email] = useState(user?.email || "learner@cloopapp.com");
-  const [targetGoal, setTargetGoal] = useState(
-    user?.targetGoal || "Business & Professional English"
+  const [activeCourse, setActiveCourse] = useState<"gig" | "graduate">(
+    user?.course_track === "gig" ? "gig" : "graduate"
   );
-  const [fluencyLevel, setFluencyLevel] = useState("B2 Upper Intermediate");
+  const [fluencyLevel, setFluencyLevel] = useState<"basic" | "intermediate" | "advanced">("basic");
   const [secondLanguage, setSecondLanguage] = useState(
     user?.second_language || user?.preferred_language || "Hindi"
   );
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    getEnglishCatalog()
+      .then((res) => {
+        if (res.activeCourse) setActiveCourse(res.activeCourse);
+        if (res.secondLanguage) setSecondLanguage(res.secondLanguage);
+        if (res.graduate?.progress?.level) setFluencyLevel(res.graduate.progress.level);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const updatedUser = {
       ...user,
       name,
-      targetGoal,
+      course_track: activeCourse,
       fluencyLevel,
       second_language: secondLanguage,
     };
     localStorage.setItem("cloop_user", JSON.stringify(updatedUser));
-    fetchWithAuth("/learner-profile", {
-      method: "PUT",
-      body: JSON.stringify({ second_language: secondLanguage }),
-    }).catch(() => {});
-    toast.success("Profile preferences saved!");
+    await Promise.all([
+      fetchWithAuth("/learner-profile", {
+        method: "PUT",
+        body: JSON.stringify({ second_language: secondLanguage }),
+      }).catch(() => {}),
+      updateCourseSettings({
+        activeCourse,
+        graduateLevel: fluencyLevel,
+        speechSpeed: fluencyLevel,
+      }).catch(() => {}),
+    ]);
+    toast.success("Profile and course preferences saved!");
   };
 
   const firstName = name ? name.split(" ")[0] : "vivek";
@@ -105,48 +123,39 @@ export const Profile: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
-                Primary Target Goal
+                Active Cloop English Course
               </label>
               <select
-                value={targetGoal}
-                onChange={(e) => setTargetGoal(e.target.value)}
+                value={activeCourse}
+                onChange={(e) => setActiveCourse(e.target.value as "gig" | "graduate")}
                 className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all cursor-pointer"
               >
-                <option value="Business & Professional English" className="bg-[#101914] text-white">
-                  Business & Professional English
+                <option value="gig" className="bg-[#101914] text-white">
+                  Gig Workers — Spoken English at Work (6-min local language lessons)
                 </option>
-                <option value="Everyday Social Conversations" className="bg-[#101914] text-white">
-                  Everyday Social Conversations
-                </option>
-                <option value="Job Interview Preparation" className="bg-[#101914] text-white">
-                  Job Interview Preparation
-                </option>
-                <option value="IELTS / TOEFL Speaking Prep" className="bg-[#101914] text-white">
-                  IELTS / TOEFL Speaking Prep
+                <option value="graduate" className="bg-[#101914] text-white">
+                  Graduates & Freshers — Career, Interviews & Workplace English (8-min adaptive)
                 </option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#8ea096] mb-2">
-                Current English Level Target
+                English Level & Speaking Speed
               </label>
               <select
                 value={fluencyLevel}
-                onChange={(e) => setFluencyLevel(e.target.value)}
+                onChange={(e) => setFluencyLevel(e.target.value as "basic" | "intermediate" | "advanced")}
                 className="w-full bg-[#101914] border border-[#1e2f25] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition-all cursor-pointer"
               >
-                <option value="A2 Elementary" className="bg-[#101914] text-white">
-                  A2 Elementary
+                <option value="basic" className="bg-[#101914] text-white">
+                  Basic (A2 · Slow ~90-100 WPM & maximum local support)
                 </option>
-                <option value="B1 Intermediate" className="bg-[#101914] text-white">
-                  B1 Intermediate
+                <option value="intermediate" className="bg-[#101914] text-white">
+                  Intermediate (B1-B2 · Steady ~120-130 WPM)
                 </option>
-                <option value="B2 Upper Intermediate" className="bg-[#101914] text-white">
-                  B2 Upper Intermediate
-                </option>
-                <option value="C1 Advanced Fluency" className="bg-[#101914] text-white">
-                  C1 Advanced Fluency
+                <option value="advanced" className="bg-[#101914] text-white">
+                  Advanced (C1 · Natural ~150-160 WPM)
                 </option>
               </select>
             </div>

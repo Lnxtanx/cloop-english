@@ -97,8 +97,19 @@ export const VoiceSessionView: React.FC = () => {
   const { trackKey, chapterKey } = useParams<{ trackKey: string; chapterKey: string }>()
   const navigate = useNavigate()
 
-  const track = getTrack(trackKey || '')
-  const chapter = getChapter(trackKey || '', chapterKey || '')
+  const trackKeyClean = trackKey || ''
+  const isGigSession = trackKeyClean === 'gig' || trackKeyClean.startsWith('gig_')
+  const isGradSession = trackKeyClean === 'grad' || trackKeyClean.startsWith('grad_')
+  const sessionMode = isGigSession ? 'gig' : isGradSession ? 'graduate' : 'practice'
+
+  const track = getTrack(trackKeyClean)
+  const chapter = getChapter(trackKeyClean, chapterKey || '')
+
+  const sessionTitle = isGigSession
+    ? `Work English · ${trackKeyClean.replace('gig_role_', '').replace(/_/g, ' ')}`
+    : isGradSession
+      ? `Graduate Coaching · ${trackKeyClean.replace('grad_', '').replace(/_/g, ' ')}`
+      : chapter?.title || track?.name || 'Live Voice Practice'
 
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
@@ -111,19 +122,19 @@ export const VoiceSessionView: React.FC = () => {
     session?.id ?? null,
     trackKey || 'interview_prep',
     chapterKey || 'getting_ready',
-    'practice'
+    sessionMode
   )
 
-  // Fetch resume info if on interview_prep
+  // Fetch resume info if on interview_prep or graduate
   useEffect(() => {
-    if (trackKey === 'interview_prep') {
+    if (trackKey === 'interview_prep' || isGradSession) {
       getSavedResume()
         .then((res) => {
           if (res) setResumeInfo(res)
         })
         .catch(() => {})
     }
-  }, [trackKey])
+  }, [trackKey, isGradSession])
 
   // 1. Refresh auth token if demo/mock, then create session
   useEffect(() => {
@@ -145,7 +156,7 @@ export const VoiceSessionView: React.FC = () => {
         const newSession = await createVoiceSession(
           trackKey || 'interview_prep',
           chapterKey || 'getting_ready',
-          'practice'
+          sessionMode
         )
         if (isMounted) {
           setSession(newSession)
@@ -237,10 +248,10 @@ export const VoiceSessionView: React.FC = () => {
           </button>
 
           <div className="text-center px-2 min-w-0">
-            <h2 className="text-xs sm:text-base font-bold text-white tracking-tight truncate">
-              {chapter?.title || track?.name || 'Live Voice Practice'}
+            <h2 className="text-xs sm:text-base font-bold text-white tracking-tight truncate capitalize">
+              {sessionTitle}
             </h2>
-            {trackKey === 'interview_prep' && resumeInfo && (
+            {(trackKey === 'interview_prep' || isGradSession) && resumeInfo && (
               <p className="text-[10px] text-[#34d399] font-bold truncate flex items-center justify-center gap-1 mt-0.5">
                 <Briefcase className="w-3 h-3 inline-block" />
                 <span>Tailored to: {resumeInfo.targetRole || resumeInfo.data?.primary_role || 'Your CV'}</span>

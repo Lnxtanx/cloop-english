@@ -13,8 +13,14 @@ import {
   Volume2,
   Clock,
 } from 'lucide-react'
-import { getVoiceSessionResult, type PostSessionResult, type VoiceSession } from '@/lib/api/voice-sessions'
-import { getTrack, getChapter } from '@/lib/course-catalog'
+import {
+  getVoiceSessionResult,
+  updateCourseSettings,
+  type PostSessionResult,
+  type VoiceSession,
+} from '@/lib/api/voice-sessions'
+import { getTrack } from '@/lib/course-catalog'
+import { toast } from 'sonner'
 
 export const PostSession: React.FC = () => {
   const { trackKey, chapterKey, sessionId } = useParams<{
@@ -25,11 +31,19 @@ export const PostSession: React.FC = () => {
   const navigate = useNavigate()
 
   const track = getTrack(trackKey || '')
-  const chapter = getChapter(trackKey || '', chapterKey || '')
+  const isGig = (trackKey || '').startsWith('gig')
+  const isGrad = (trackKey || '').startsWith('grad')
+  const backPath = isGig || isGrad ? `/assessment/${trackKey}` : `/assessment/${trackKey}`
+  const backLabel = isGig
+    ? 'Work Moments'
+    : isGrad
+      ? trackKey?.replace('grad_', '').replace(/_/g, ' ') || 'Graduate Track'
+      : track?.name || 'Chapters'
 
   const [data, setData] = useState<{ result: PostSessionResult; session: VoiceSession } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [promoting, setPromoting] = useState(false)
 
   // Collapsible tiers
   const [openSoundsOff, setOpenSoundsOff] = useState(false)
@@ -91,11 +105,25 @@ export const PostSession: React.FC = () => {
 
   const { result, session } = data
   const minutes = Math.max(1, Math.round((result.durationSeconds || session.duration_seconds || 0) / 60))
+  const evalData = result.courseEvaluation || null
 
   const fixFirst = result.tiers?.fixFirst || []
   const soundsOff = result.tiers?.soundsOff || []
   const smallThings = result.tiers?.smallThings || []
   const totalErrors = result.tiers?.totalCount || (fixFirst.length + soundsOff.length + smallThings.length)
+
+  const handlePromote = async () => {
+    try {
+      setPromoting(true)
+      await updateCourseSettings({ promote: true })
+      toast.success('Level unlocked! Moved up to the next level.')
+      navigate('/assessment')
+    } catch {
+      toast.error('Could not promote level right now')
+    } finally {
+      setPromoting(false)
+    }
+  }
 
   return (
     <DashboardLayout title="Session Summary" mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#0e1612]">
@@ -103,10 +131,10 @@ export const PostSession: React.FC = () => {
 
         {/* Top bar: Back to track */}
         <button
-          onClick={() => navigate(`/assessment/${trackKey}`)}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#8ea096] hover:text-white transition cursor-pointer"
+          onClick={() => navigate(backPath)}
+          className="inline-flex items-center gap-2 text-xs font-bold text-[#8ea096] hover:text-white transition cursor-pointer capitalize"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to {track?.name || 'Chapters'}
+          <ArrowLeft className="w-4 h-4" /> Back to {backLabel}
         </button>
 
         {/* 1. Spoken Summary Box */}
@@ -177,6 +205,148 @@ export const PostSession: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* 1.5 Course-Specific Evaluation (Gig Workers vs Graduates) */}
+        {evalData?.course === 'gig' && (
+          <div className="bg-[#14201a] rounded-3xl p-6 sm:p-7 border border-[#234332] space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#182c22] text-[#34d399] border border-[#234332]">
+                🛵 Gig Work English Progress
+              </span>
+              {typeof evalData.totalMasteredCount === 'number' && (
+                <span className="text-xs font-bold text-[#8ea096]">
+                  {evalData.totalMasteredCount} words & sentences mastered overall
+                </span>
+              )}
+            </div>
+
+            {evalData.sentenceForToday && (
+              <div className="p-4 rounded-2xl bg-[#101914] border border-[#22362a] space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#34d399]">
+                  Sentence To Use At Work Today
+                </span>
+                <p className="text-base font-black text-white">"{evalData.sentenceForToday}"</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-[#0c1f14] border border-[#1d3e29] space-y-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#34d399]">
+                  Said Clearly Today ({(evalData.mastered || []).length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(evalData.mastered || []).length > 0 ? (
+                    (evalData.mastered || []).map((w) => (
+                      <span key={w} className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#16271e] text-emerald-100 border border-[#233d2f]">
+                        {w}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-[#8ea096]">Completed warm-up practice.</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#101914] border border-[#22362a] space-y-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+                  Practise Again Next Time ({(evalData.toReview || []).length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(evalData.toReview || []).length > 0 ? (
+                    (evalData.toReview || []).map((w) => (
+                      <span key={w} className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#18221c] text-amber-100 border border-[#2b372f]">
+                        {w}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-[#8ea096]">Zero carryover items needed!</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {evalData?.course === 'graduate' && (
+          <div className="bg-[#14201a] rounded-3xl p-6 sm:p-7 border border-[#234332] space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#182c22] text-[#34d399] border border-[#234332]">
+                🎓 Graduate Evaluation · {(evalData.level || 'basic').toUpperCase()}
+              </span>
+              <div className="flex items-center gap-3 text-xs font-bold text-[#8ea096]">
+                {evalData.lessonScore !== null && evalData.lessonScore !== undefined && (
+                  <span className="text-white">Lesson Score: {evalData.lessonScore}/5</span>
+                )}
+                {evalData.languageStage && (
+                  <span>Language Mix Stage {evalData.languageStage}/5</span>
+                )}
+              </div>
+            </div>
+
+            {evalData.scores && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(['content', 'structure', 'fluency', 'accuracy'] as const).map((k) => (
+                  <div key={k} className="p-3 rounded-2xl bg-[#101914] border border-[#22362a] space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8ea096]">{k}</span>
+                      <span className="text-xs font-black text-white">{evalData.scores?.[k]}/5</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#1a2921] overflow-hidden">
+                      <div
+                        className="h-full bg-[#34d399] rounded-full"
+                        style={{ width: `${((evalData.scores?.[k] || 1) / 5) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {evalData.speechMetrics && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 rounded-2xl bg-[#101914] border border-[#22362a]">
+                  <span className="text-[10px] uppercase font-bold text-[#8ea096] block">Speaking Pace</span>
+                  <span className="text-sm font-black text-white">
+                    {evalData.speechMetrics.wordsPerMinute ? `${evalData.speechMetrics.wordsPerMinute} WPM` : '—'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#101914] border border-[#22362a]">
+                  <span className="text-[10px] uppercase font-bold text-[#8ea096] block">Fillers / Min</span>
+                  <span className="text-sm font-black text-white">
+                    {evalData.speechMetrics.fillersPerMinute ?? 0}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#101914] border border-[#22362a] col-span-2 sm:col-span-1">
+                  <span className="text-[10px] uppercase font-bold text-[#8ea096] block">Overall Readiness</span>
+                  <span className="text-sm font-black text-[#34d399]">
+                    {evalData.readiness?.overall !== null && evalData.readiness?.overall !== undefined
+                      ? `${evalData.readiness.overall}%`
+                      : 'Keep building'}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {evalData.levelUp?.ready && evalData.levelUp.next && (
+              <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-700/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-extrabold text-amber-300">
+                    Next Level Unlocked: {evalData.levelUp.next.toUpperCase()}
+                  </span>
+                  <p className="text-xs text-amber-100/80">You have cleared every milestone at your current level.</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={promoting}
+                  onClick={handlePromote}
+                  className="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shrink-0 cursor-pointer"
+                >
+                  Promote Now →
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 2. Three-Tier Ranked Error List */}
         <div className="space-y-4">
@@ -352,9 +522,9 @@ export const PostSession: React.FC = () => {
               </div>
             </div>
 
-            {/* Card 2: Next Chapter */}
+            {/* Card 2: Next Lesson */}
             <div
-              onClick={() => navigate(`/assessment/${trackKey}`)}
+              onClick={() => navigate(isGig || isGrad ? '/assessment' : `/assessment/${trackKey}`)}
               className="bg-[#14201a] hover:bg-[#18261f] p-5 rounded-2xl border border-[#1e2f25] hover:border-[#34d399]/60 transition-all cursor-pointer space-y-3 shadow-xs group"
             >
               <div className="w-9 h-9 rounded-xl bg-[#16271e] border border-[#233d2f] group-hover:bg-[#34d399] group-hover:text-[#063321] text-[#34d399] flex items-center justify-center transition-colors">
@@ -362,10 +532,10 @@ export const PostSession: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white group-hover:text-[#34d399] transition-colors">
-                  Next Chapter
+                  {isGig || isGrad ? 'Back to Course Hub' : 'Next Chapter'}
                 </h3>
                 <p className="text-xs text-[#8ea096] mt-1">
-                  Explore other chapters in {track?.name || 'this track'}.
+                  {isGig || isGrad ? 'Start your next recommended session.' : `Explore other chapters in ${track?.name || 'this track'}.`}
                 </p>
               </div>
             </div>

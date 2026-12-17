@@ -67,18 +67,18 @@ export const Index: React.FC = () => {
     {
       icon: <GraduationCap className="w-5 h-5 text-black" />,
       iconBg: "bg-zinc-100",
-      title: "Structured Tracks",
-      desc: "Job interviews, everyday talk, grammar, and pronunciation",
-      tags: ["Scenarios", "Structured"],
+      title: "Two Tailored Courses",
+      desc: "Gig Worker English in your language, or Graduate CV & Career Coaching",
+      tags: ["Gig Workers", "Graduates"],
     },
   ];
 
   const fluencyTracks = [
-    { label: "Practice for a Job Interview", icon: <GraduationCap className="w-4 h-4" /> },
-    { label: "Talk to People Every Day", icon: <MessageSquare className="w-4 h-4" /> },
-    { label: "Make Correct Sentences", icon: <Target className="w-4 h-4" /> },
-    { label: "Say Words Clearly", icon: <Globe className="w-4 h-4" /> },
-    { label: "Practice Anything You Want", icon: <Sparkles className="w-4 h-4" /> },
+    { label: "Gig Workers · 12 Job Roles", icon: <Target className="w-4 h-4" /> },
+    { label: "Graduate Mock Interviews", icon: <GraduationCap className="w-4 h-4" /> },
+    { label: "Workplace & Meetings", icon: <MessageSquare className="w-4 h-4" /> },
+    { label: "Timed Presentations", icon: <Sparkles className="w-4 h-4" /> },
+    { label: "29 Fresher Role Tracks", icon: <Globe className="w-4 h-4" /> },
   ];
 
   return (

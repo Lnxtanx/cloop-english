@@ -51,28 +51,30 @@ const QUESTIONS: Question[] = [
     placeholder: "+91 98765 43210",
   },
   {
-    key: "study_goal",
-    bot: "Great! 🎓\n\nWhat is your primary English learning goal? (Select one or more)",
+    key: "course_track",
+    bot: "Great! 🎯\n\nWhich Cloop English course fits you best right now?",
     required: true,
-    type: "multi-choice",
+    type: "single-choice",
     options: [
-      { label: "🌟 All Topics (Complete Fluency)", value: "All Topics & Complete Fluency" },
-      { label: "Business & Workplace English", value: "Business & Workplace English" },
-      { label: "Everyday Social Conversations", value: "Everyday Social Conversations" },
-      { label: "Job Interview Preparation", value: "Job Interview Preparation" },
-      { label: "IELTS / TOEFL Speaking Prep", value: "IELTS / TOEFL Speaking Prep" },
-      { label: "Public Speaking & Accent Clarity", value: "Public Speaking & Accent Clarity" },
+      {
+        label: "🛵 Gig Workers — Speak English at Work (6-min daily lessons in your own language)",
+        value: "gig",
+      },
+      {
+        label: "🎓 Graduates & Freshers — Interviews, Workplace & Role English (CV-tailored)",
+        value: "graduate",
+      },
     ],
   },
   {
     key: "fluencyLevel",
-    bot: "Great choice! What is your current target fluency level?",
+    bot: "Got it! How comfortable are you with English today? (We adjust speaking speed to match.)",
     required: true,
     type: "single-choice",
     options: [
-      { label: "Elementary (A1-A2)", value: "Elementary" },
-      { label: "Intermediate (B1-B2)", value: "Intermediate" },
-      { label: "Advanced (C1-C2)", value: "Advanced" },
+      { label: "Basic (A1–A2 · Slow & clear pace)", value: "Elementary" },
+      { label: "Intermediate (B1–B2 · Steady pace)", value: "Intermediate" },
+      { label: "Advanced (C1–C2 · Natural pace)", value: "Advanced" },
     ],
   },
   {
@@ -251,12 +253,17 @@ export const Signup: React.FC = () => {
     setError("");
     addMessage({ id: nextMsgId(), sender: "bot", text: "Setting up your Cloop English account..." });
 
+    const selectedCourse: "gig" | "graduate" = data.course_track === "gig" ? "gig" : "graduate";
     const payload = {
       name: data.name || "Learner",
       email: data.email || "",
       phone: data.phone || "",
-      study_goal: data.study_goal || "English Fluency",
-      fluencyLevel: data.fluencyLevel || "Intermediate",
+      course_track: selectedCourse,
+      study_goal:
+        selectedCourse === "gig"
+          ? "Gig Workers Work English"
+          : "Graduate Career & Interview English",
+      fluencyLevel: data.fluencyLevel || "Elementary",
       preferred_language: "English",
       second_language: data.second_language || "",
     };

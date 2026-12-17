@@ -19,6 +19,7 @@ export interface User {
   avatar?: string;
   preferred_language?: string;
   second_language?: string | null;
+  course_track?: "gig" | "graduate" | string;
 }
 
 export interface AuthResponse {
@@ -90,6 +91,9 @@ export async function signupUser(userData: {
   fluencyLevel?: string;
   preferred_language?: string;
   second_language?: string;
+  course_track?: "gig" | "graduate";
+  gig_role?: string;
+  speech_speed?: string;
 }): Promise<AuthResponse> {
   try {
     const payload = {
@@ -101,6 +105,9 @@ export async function signupUser(userData: {
       fluencyLevel: userData.fluencyLevel || "Intermediate",
       preferred_language: userData.preferred_language || "English",
       second_language: userData.second_language || null,
+      ...(userData.course_track ? { course_track: userData.course_track } : {}),
+      ...(userData.gig_role ? { gig_role: userData.gig_role } : {}),
+      ...(userData.speech_speed ? { speech_speed: userData.speech_speed } : {}),
       subjects: ["English"], // English as sole subject
       isEnglishApp: true,
       skipCurriculumGeneration: true, // Turn off curriculum generation for English app
