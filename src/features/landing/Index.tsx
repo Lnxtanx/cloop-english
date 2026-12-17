@@ -219,6 +219,13 @@ export const Index: React.FC = () => {
               {isLoading ? "Redirecting…" : "Continue Learning"}
             </button>
           </form>
+
+          <p className="text-center text-[11px] text-[#768a7f] pt-1 border-t border-[#1e2f25]">
+            Need help? Email support at{" "}
+            <a href="mailto:vivek@cloopapp.com" className="text-[#34d399] font-semibold hover:underline">
+              vivek@cloopapp.com
+            </a>
+          </p>
         </section>
       </main>
     </div>

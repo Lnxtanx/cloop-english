@@ -195,6 +195,13 @@ export const Profile: React.FC = () => {
               </button>
             </div>
           </form>
+
+          <p className="text-xs text-[#8ea096] pt-2 border-t border-[#1e2f25]">
+            Need support? Reach out to{" "}
+            <a href="mailto:vivek@cloopapp.com" className="text-[#34d399] font-semibold underline underline-offset-4">
+              vivek@cloopapp.com
+            </a>
+          </p>
         </div>
 
       </div>
