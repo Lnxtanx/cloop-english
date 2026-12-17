@@ -9,8 +9,11 @@ const DEMO_MODE_ENABLED = import.meta.env.VITE_DEMO_MODE === "true";
 
 export interface User {
   id: string;
+  user_id?: number;
   name: string;
   email: string;
+  phone?: string | null;
+  guest_id?: string | null;
   targetGoal?: string;
   fluencyLevel?: string;
   avatar?: string;
@@ -21,6 +24,14 @@ export interface AuthResponse {
   token: string;
   user: User;
   guestId?: string;
+  emailSent?: boolean;
+  emailError?: string | null;
+}
+
+export interface ResendCodeResponse {
+  success: boolean;
+  emailSent: boolean;
+  email?: string;
 }
 
 export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
@@ -40,7 +51,12 @@ export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
     if (!token) {
       throw new Error("Login response did not include a token.");
     }
-    const user = data.user || { id: "u-1", name: emailOrPhone.split("@")[0], email: emailOrPhone, targetGoal: "English Fluency" };
+    const user: User = data.user || {
+      id: "u-1",
+      name: emailOrPhone.split("@")[0],
+      email: emailOrPhone,
+      targetGoal: "English Fluency",
+    };
 
     localStorage.setItem("cloop_token", token);
     localStorage.setItem("cloop_user", JSON.stringify(user));
@@ -66,7 +82,9 @@ export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
 
 export async function signupUser(userData: {
   name: string;
-  email?: string;
+  email: string;
+  phone: string;
+  guestId?: string;
   study_goal?: string;
   fluencyLevel?: string;
   preferred_language?: string;
@@ -74,6 +92,9 @@ export async function signupUser(userData: {
   try {
     const payload = {
       name: userData.name,
+      email: userData.email,
+      phone: userData.phone,
+      ...(userData.guestId ? { guestId: userData.guestId } : {}),
       study_goal: userData.study_goal || "English Fluency",
       preferred_language: userData.preferred_language || "English",
       subjects: ["English"], // English as sole subject
@@ -92,34 +113,65 @@ export async function signupUser(userData: {
     }
 
     const data = await response.json();
-    const guestId = data.guestId || `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
+    const guestId =
+      data.guestId || data.user?.guest_id || `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
     const token = data.token;
     if (!token) {
       throw new Error("Signup response did not include a token.");
     }
-    const user = data.user || { id: "u-new", name: userData.name, email: guestId, targetGoal: userData.study_goal };
+    const user: User = data.user || {
+      id: "u-new",
+      name: userData.name,
+      email: userData.email || guestId,
+      phone: userData.phone || null,
+      guest_id: guestId,
+      targetGoal: userData.study_goal,
+    };
 
     localStorage.setItem("cloop_token", token);
     localStorage.setItem("cloop_user", JSON.stringify(user));
 
-    return { token, user, guestId };
+    return {
+      token,
+      user,
+      guestId,
+      emailSent: Boolean(data.emailSent),
+      emailError: data.emailError || null,
+    };
   } catch (err: any) {
     if (DEMO_MODE_ENABLED && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"))) {
       const guestId = `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
       const demoUser: User = {
         id: "demo-user-" + Date.now(),
         name: userData.name,
-        email: guestId,
+        email: userData.email || guestId,
+        phone: userData.phone || null,
+        guest_id: guestId,
         targetGoal: userData.study_goal || "General English Fluency",
         fluencyLevel: userData.fluencyLevel || "Intermediate",
       };
       const demoToken = "demo-jwt-token-" + Date.now();
       localStorage.setItem("cloop_token", demoToken);
       localStorage.setItem("cloop_user", JSON.stringify(demoUser));
-      return { token: demoToken, user: demoUser, guestId };
+      return { token: demoToken, user: demoUser, guestId, emailSent: false, emailError: null };
     }
     throw err;
   }
+}
+
+export async function resendGuestIdCode(token?: string): Promise<ResendCodeResponse> {
+  const response = await fetchWithAuth("/signup/resend-code", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    body: JSON.stringify({ isEnglishApp: true }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || errorData.message || "Failed to resend Guest ID email.");
+  }
+
+  return response.json();
 }
 
 export function getCurrentUser(): User | null {

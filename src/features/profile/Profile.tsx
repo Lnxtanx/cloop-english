@@ -57,6 +57,13 @@ export const Profile: React.FC = () => {
               <div className="min-w-0">
                 <h3 className="text-lg sm:text-xl font-bold text-white truncate">{name}</h3>
                 <p className="text-xs text-[#8ea096] truncate mt-0.5">{email}</p>
+                {(user?.guest_id || user?.phone) && (
+                  <p className="text-[11px] text-[#62776d] truncate mt-1">
+                    {user?.guest_id ? `ID: ${user.guest_id}` : ""}
+                    {user?.guest_id && user?.phone ? " · " : ""}
+                    {user?.phone || ""}
+                  </p>
+                )}
               </div>
             </div>
 

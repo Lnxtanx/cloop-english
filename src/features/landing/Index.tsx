@@ -27,7 +27,7 @@ export const Index: React.FC = () => {
     setError("");
     const value = guestId.trim();
     if (!value) {
-      setError("Please enter your Guest ID or Registered Email.");
+      setError("Please enter your Guest ID, email, or phone number.");
       return;
     }
 
@@ -187,7 +187,7 @@ export const Index: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="guest-id" className="text-xs font-bold uppercase tracking-wider text-[#8ea096] block">
-                User ID / Registered Email
+                Guest ID / Email / Phone Number
               </label>
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#62776d]" />
@@ -197,7 +197,7 @@ export const Index: React.FC = () => {
                   type="text"
                   value={guestId}
                   onChange={(e) => setGuestId(e.target.value)}
-                  placeholder="e.g. GUEST-12345 or your email"
+                  placeholder="Enter Guest ID, email, or phone number"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#1e2f25] bg-[#101914] text-sm text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] transition font-medium"
                 />
               </div>
