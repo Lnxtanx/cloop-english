@@ -18,6 +18,7 @@ export interface User {
   fluencyLevel?: string;
   avatar?: string;
   preferred_language?: string;
+  second_language?: string | null;
 }
 
 export interface AuthResponse {
@@ -88,6 +89,7 @@ export async function signupUser(userData: {
   study_goal?: string;
   fluencyLevel?: string;
   preferred_language?: string;
+  second_language?: string;
 }): Promise<AuthResponse> {
   try {
     const payload = {
@@ -96,7 +98,9 @@ export async function signupUser(userData: {
       phone: userData.phone,
       ...(userData.guestId ? { guestId: userData.guestId } : {}),
       study_goal: userData.study_goal || "English Fluency",
+      fluencyLevel: userData.fluencyLevel || "Intermediate",
       preferred_language: userData.preferred_language || "English",
+      second_language: userData.second_language || null,
       subjects: ["English"], // English as sole subject
       isEnglishApp: true,
       skipCurriculumGeneration: true, // Turn off curriculum generation for English app
@@ -125,6 +129,8 @@ export async function signupUser(userData: {
       email: userData.email || guestId,
       phone: userData.phone || null,
       guest_id: guestId,
+      preferred_language: userData.preferred_language || "English",
+      second_language: userData.second_language || null,
       targetGoal: userData.study_goal,
     };
 
@@ -147,6 +153,8 @@ export async function signupUser(userData: {
         email: userData.email || guestId,
         phone: userData.phone || null,
         guest_id: guestId,
+        preferred_language: userData.preferred_language || "English",
+        second_language: userData.second_language || null,
         targetGoal: userData.study_goal || "General English Fluency",
         fluencyLevel: userData.fluencyLevel || "Intermediate",
       };

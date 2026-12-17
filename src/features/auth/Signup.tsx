@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Check, ChevronLeft, Mail, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, Mail, RefreshCw, Search, Sparkles } from "lucide-react";
 import { resendGuestIdCode, signupUser } from "@/lib/api/auth";
+import { SECOND_LANGUAGE_OPTIONS } from "@/lib/languages";
 
 type QuestionType = "text" | "email" | "tel" | "single-choice" | "multi-choice";
 
 interface QuestionOption {
   label: string;
   value: string;
+  group?: "indian" | "other";
 }
 
 interface Question {
@@ -74,17 +76,11 @@ const QUESTIONS: Question[] = [
     ],
   },
   {
-    key: "preferred_language",
-    bot: "What is your preferred native language for learning explanations?",
+    key: "second_language",
+    bot: "One last thing! 🌍\n\nWhat is your second language? (Pick any Indian or global language you speak alongside English)",
     required: false,
     type: "single-choice",
-    options: [
-      { label: "English", value: "English" },
-      { label: "Hindi (हिन्दी)", value: "Hindi" },
-      { label: "Spanish (Español)", value: "Spanish" },
-      { label: "Arabic (العربية)", value: "Arabic" },
-      { label: "French (Français)", value: "French" },
-    ],
+    options: SECOND_LANGUAGE_OPTIONS,
   },
 ];
 
@@ -105,6 +101,7 @@ export const Signup: React.FC = () => {
   const [copiedId, setCopiedId] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
+  const [optionFilter, setOptionFilter] = useState("");
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -115,6 +112,7 @@ export const Signup: React.FC = () => {
 
   useEffect(() => {
     setSelectedValues([]);
+    setOptionFilter("");
   }, [currentIndex]);
 
   useEffect(() => {
@@ -259,7 +257,8 @@ export const Signup: React.FC = () => {
       phone: data.phone || "",
       study_goal: data.study_goal || "English Fluency",
       fluencyLevel: data.fluencyLevel || "Intermediate",
-      preferred_language: data.preferred_language || "English",
+      preferred_language: "English",
+      second_language: data.second_language || "",
     };
 
     try {
@@ -560,7 +559,54 @@ export const Signup: React.FC = () => {
               </form>
             )}
 
-            {currentQuestion.type === "single-choice" && (
+            {currentQuestion.type === "single-choice" && currentQuestion.key === "second_language" ? (
+              <div className="space-y-3">
+                <div className="relative max-w-sm mx-auto">
+                  <Search className="w-3.5 h-3.5 text-[#62776d] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={optionFilter}
+                    onChange={(e) => setOptionFilter(e.target.value)}
+                    placeholder="Filter Indian or other languages..."
+                    aria-label="Filter languages"
+                    className="w-full h-9 rounded-full border border-[#1e2f25] bg-[#101914] pl-9 pr-3 text-xs text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399]"
+                  />
+                </div>
+                <div className="max-h-[38vh] overflow-y-auto space-y-3 pr-1">
+                  {(["indian", "other"] as const).map((groupKey) => {
+                    const query = optionFilter.trim().toLowerCase();
+                    const groupOptions = (currentQuestion.options || []).filter(
+                      (opt) =>
+                        opt.group === groupKey &&
+                        (!query ||
+                          opt.label.toLowerCase().includes(query) ||
+                          opt.value.toLowerCase().includes(query))
+                    );
+                    if (groupOptions.length === 0) return null;
+                    return (
+                      <div key={groupKey} className="space-y-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#8ea096] text-center">
+                          {groupKey === "indian" ? "Indian Languages" : "Other Global Languages"}
+                        </p>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          {groupOptions.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => handleOptionSelect(opt)}
+                              className="px-3.5 py-2 rounded-full text-xs font-bold bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e] transition-all shadow-xs cursor-pointer"
+                              disabled={isLoading || isTyping}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : currentQuestion.type === "single-choice" && (
               <div className="flex flex-wrap gap-2 justify-center max-h-[40vh] overflow-y-auto">
                 {currentQuestion.options?.map((opt) => (
                   <button
