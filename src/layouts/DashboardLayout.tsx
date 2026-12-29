@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
-import { ChevronLeft, Bell, Menu } from "lucide-react";
+import { ChevronLeft, Bell, Menu, Wallet } from "lucide-react";
+import { useWallet } from "@/hooks/useWallet";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getCurrentUser } from "@/lib/api/auth";
 import { getUnreadCount, subscribeToNotifications } from "@/features/notifications/notifications-store";
@@ -26,6 +27,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [userInitials, setUserInitials] = useState("VK");
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount());
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const { data: walletData } = useWallet(true);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -98,8 +100,22 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </div>
           </div>
 
-          {/* Right: Notifications + User Profile Circle */}
+          {/* Right: Wallet + Notifications + User Profile Circle */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/billing")}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-extrabold transition cursor-pointer ${
+                walletData?.wallet && !walletData.wallet.can_start_ai
+                  ? "bg-amber-950/40 border-amber-600/60 text-amber-300 hover:bg-amber-900/40"
+                  : "bg-[#16271e] border-[#233d2f] text-[#34d399] hover:border-[#34d399]"
+              }`}
+              title="Billing & Credits"
+            >
+              <Wallet className="w-3.5 h-3.5 shrink-0" />
+              <span>{walletData?.wallet ? `₹${walletData.wallet.balance_inr.toFixed(0)}` : "Billing"}</span>
+            </button>
+
             <button
               onClick={() => navigate("/notifications")}
               className="relative w-8 h-8 sm:w-9 sm:h-9 hover:bg-[#16271e] rounded-lg flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"

@@ -7,7 +7,8 @@ import {
   User, 
   LogOut,
   Mic,
-  X
+  X,
+  Wallet
 } from "lucide-react";
 import { logoutUser, getCurrentUser } from "@/lib/api/auth";
 
@@ -25,6 +26,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
     { title: "Practice Spoken English", url: "/assessment", icon: Mic },
     { title: "Practice Written English", url: "/modules", icon: MessageCircle },
     { title: "Dashboard", url: "/fluency-dashboard", icon: BarChart3 },
+    { title: "Billing", url: "/billing", icon: Wallet },
     { title: "Profile", url: "/profile", icon: User },
   ];
 
