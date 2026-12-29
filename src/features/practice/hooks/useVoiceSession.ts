@@ -22,6 +22,8 @@ export interface VoiceSessionHookState {
     durationSeconds: number
   } | null
   isDrainingAudio: boolean
+  lowBalanceWarning: { remainingInr: number; message: string } | null
+  quotaExhausted: boolean
 }
 
 interface VoiceMessage {
@@ -39,6 +41,8 @@ interface VoiceMessage {
   learnerDidWell?: string
   oneThingToFix?: string
   durationSeconds?: number
+  remaining_inr?: number
+  balance_inr?: number
 }
 
 // ============================================================
@@ -239,6 +243,8 @@ export function useVoiceSession(
     aiTranscript: '',
     sessionCompleted: null,
     isDrainingAudio: false,
+    lowBalanceWarning: null,
+    quotaExhausted: false,
   })
 
   const wsRef = useRef<WebSocket | null>(null)
@@ -595,6 +601,27 @@ export function useVoiceSession(
                 },
               }))
             }
+          }
+
+          // Low balance warning mid-session
+          if (msg.type === 'low_balance_warning') {
+            setState((prev) => ({
+              ...prev,
+              lowBalanceWarning: {
+                remainingInr: Number(msg.remaining_inr ?? 0),
+                message: msg.message || 'Low wallet balance — this session may pause soon.',
+              },
+            }))
+          }
+
+          // Hard mid-session wallet exhaustion cutoff
+          if (msg.type === 'session_quota_exhausted') {
+            setState((prev) => ({
+              ...prev,
+              quotaExhausted: true,
+              error: msg.message || 'Insufficient wallet balance. Please top up to continue.',
+              isConnected: false,
+            }))
           }
 
           // Error from backend

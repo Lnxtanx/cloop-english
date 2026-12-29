@@ -118,7 +118,7 @@ export async function createPaymentOrder(payload: {
   const response = await fetch(`${API_BASE_URL}/api/create-order`, {
     method: "POST",
     headers: getAuthHeaders(),
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, platform: PLATFORM }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Could not create Razorpay order");

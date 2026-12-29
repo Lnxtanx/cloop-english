@@ -149,12 +149,18 @@ export const Billing: React.FC = () => {
         </div>
 
         {data?.wallet && !data.wallet.can_start_ai && (
-          <div className="bg-amber-950/30 border border-amber-700/40 rounded-2xl p-4 flex items-start gap-3 text-amber-200">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className={`${balance < 0 ? "bg-rose-950/35 border-rose-700/45 text-rose-200" : "bg-amber-950/30 border-amber-700/40 text-amber-200"} border rounded-2xl p-4 flex items-start gap-3`}>
+            <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${balance < 0 ? "text-rose-400" : "text-amber-400"}`} />
             <div className="text-xs sm:text-sm">
-              <p className="font-extrabold">Low wallet balance</p>
-              <p className="text-amber-100/80 mt-0.5">
-                Please top up below to start your next spoken English or mock interview session.
+              <p className="font-extrabold">
+                {balance < 0
+                  ? `Pending usage due: ${formatInr(Math.abs(balance))}`
+                  : "Low wallet balance"}
+              </p>
+              <p className={`${balance < 0 ? "text-rose-100/80" : "text-amber-100/80"} mt-0.5`}>
+                {balance < 0
+                  ? `${formatInr(Math.abs(balance))} from your previous session will be settled first. Add at least ₹${Math.ceil(Math.abs(balance) + (data.pricing_config?.min_balance_to_start_inr || 5))} to resume sessions immediately.`
+                  : "Please top up below to start your next spoken English or mock interview session."}
               </p>
             </div>
           </div>

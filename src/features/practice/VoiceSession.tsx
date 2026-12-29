@@ -274,10 +274,19 @@ export const VoiceSessionView: React.FC = () => {
 
         {/* Center: Dynamic Animated Waveform Visualizer & Status */}
         <div className="flex-1 flex flex-col items-center justify-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-4 min-h-0">
-          {voice.error && /balance|top up|insufficient/i.test(voice.error) && (
+          {voice.lowBalanceWarning && !voice.quotaExhausted && (
+            <div className="w-full max-w-md bg-amber-950/50 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-center">
+              <p className="text-xs font-bold text-amber-200">
+                Low balance (~₹{voice.lowBalanceWarning.remainingInr.toFixed(2)} left). This session may pause soon.
+              </p>
+            </div>
+          )}
+          {(voice.quotaExhausted || (voice.error && /balance|top up|insufficient/i.test(voice.error))) && (
             <div className="w-full max-w-md bg-amber-950/60 border border-amber-500/40 rounded-2xl p-4 text-center space-y-2.5 shadow-lg">
               <p className="text-xs sm:text-sm font-bold text-amber-200">
-                Low wallet balance. Top up to start your voice practice session.
+                {voice.quotaExhausted
+                  ? 'Wallet balance exhausted. Session paused — top up to continue practicing.'
+                  : 'Low wallet balance. Top up to start your voice practice session.'}
               </p>
               <button
                 type="button"
